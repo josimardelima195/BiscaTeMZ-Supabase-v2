@@ -1,6 +1,7 @@
 "use client";
+import type { ReactNode } from "react";
 type Active="home"|"explore"|"requests"|"messages"|"account"|"balance";
-const icons:Record<string,React.ReactNode>={
+const icons:Record<string,ReactNode>={
  home:<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>,
  explore:<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>,
  requests:<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v3h3v15H4V6h3z"/><path d="M9 3h6v5H9zM8 13h8M8 17h6"/></svg>,
