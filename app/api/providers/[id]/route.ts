@@ -11,7 +11,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   ]);
   if (providerResult.error) return Response.json({ error: "Não foi possível carregar o perfil." }, { status: 500 });
   if (!providerResult.data || !providerResult.data.subscription_public) return Response.json({ error: "Prestador não encontrado ou indisponível." }, { status: 404 });
-  const {subscription_public:_subscriptionPublic,public_contact_enabled:contactEnabled,...publicProvider}=providerResult.data;\n  const reviews = reviewsResult.data ?? [];
+  const {subscription_public:_subscriptionPublic,public_contact_enabled:contactEnabled,...publicProvider}=providerResult.data;
+  const reviews = reviewsResult.data ?? [];
   const clientIds = [...new Set(reviews.map((r:any) => r.client_id).filter(Boolean))];
   const clients = clientIds.length ? await db.from("profiles").select("id,full_name,photo_url").in("id", clientIds) : { data: [] as any[] };
   const clientMap = new Map((clients.data ?? []).map((c:any) => [c.id, c]));
