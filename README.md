@@ -112,6 +112,6 @@ Preencha `.env.local` com as mesmas quatro variáveis da Vercel e abra `http://l
 ## Migrações recentes
 
 - `20261218193536_provider_subscriptions_and_secure_public_directory.sql`
-- `20261218194500_security_rls_hardening.sql`
+- `20261218194341_security_rls_hardening.sql`
 
 As migrações correspondentes foram aplicadas no projecto Supabase conectado. Ao preparar outro ambiente, confirme o estado da base de dados antes de as executar para evitar duplicação de versões.
