@@ -43,7 +43,7 @@ export async function PATCH(request: Request) {
   }
 
   const profileUpdate: Record<string, unknown> = {};
-  for (const key of ["full_name", "phone", "city"]) if (body[key] !== undefined) profileUpdate[key] = String(body[key]).trim();
+  for (const key of ["full_name", "phone", "city"]) if (body[key] !== undefined) profileUpdate[key] = key==="phone"?(phoneDigits?"+258"+phoneDigits:""):String(body[key]).trim();
   if (photoUrl) profileUpdate.photo_url = photoUrl;
   if (Object.keys(profileUpdate).length) {
     const updated = await db.from("profiles").update(profileUpdate).eq("id", user.id);
