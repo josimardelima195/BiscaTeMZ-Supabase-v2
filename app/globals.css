@@ -229,3 +229,18 @@ main{padding-bottom:112px}.modal{z-index:50;overflow-y:auto;padding-bottom:24px}
  .provider-contact-card{align-items:flex-start}.provider-contact-actions{width:100%}.provider-contact-actions a{flex:1}
  .request-success-actions>*{flex:1}
 }
+
+
+.chat header>div{display:grid;gap:3px}.chat header small{font-size:10px;color:#d9f1e5}
+.chat .messages{display:flex;flex-direction:column;gap:8px}
+.chat .messages p{max-width:88%;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45;padding:11px 13px;margin:0;border-radius:13px 13px 13px 4px;box-shadow:0 3px 10px #0c684b0b}
+.chat .messages p b{margin-bottom:5px}.chat .messages p small{display:block;text-align:right;color:#8a9a93;font-size:9px;margin-top:5px}
+.chat .chat-composer{display:flex;align-items:flex-end;gap:8px;padding:12px!important;border-top:1px solid #e4eee8;background:#fff}
+.chat .chat-composer textarea{flex:1;min-width:0;min-height:46px;max-height:120px;resize:vertical;border:1px solid #dce8e3;border-radius:12px;padding:11px 12px;font-size:13px;line-height:1.4;outline:none}
+.chat .chat-composer textarea:focus{border-color:#087a54;box-shadow:0 0 0 3px #087a5418}
+.chat .chat-composer button{min-height:44px;padding:10px 15px;font-weight:850}
+@media(max-width:700px){.chat .chat-composer{padding-bottom:max(12px,env(safe-area-inset-bottom))!important}.chat .chat-composer textarea{max-height:96px}}
+.detail-contact-card{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:14px 0;padding:15px;border:1px solid #d8eee2;border-radius:15px;background:linear-gradient(120deg,#effaf4,#fff)}
+.detail-contact-card>div:first-child{display:grid;gap:4px}.detail-contact-card small{font-size:9px;font-weight:900;letter-spacing:1px;color:#648076}.detail-contact-card strong{font-size:18px;color:#087a54}.detail-contact-card span{font-size:11px;color:#6b7d75}
+.detail-contact-card>div:last-child{display:flex;gap:8px}.detail-contact-card a{display:inline-flex;align-items:center;justify-content:center;padding:10px 13px;border-radius:10px;background:#087a54;color:#fff;text-decoration:none;font-size:11px;font-weight:850}.detail-contact-card a:first-child{background:#0d302b}
+@media(max-width:600px){.detail-contact-card{align-items:flex-start}.detail-contact-card>div:last-child{width:100%}.detail-contact-card a{flex:1}}
