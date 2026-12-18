@@ -146,3 +146,42 @@ main{padding-bottom:112px}.modal{z-index:50;overflow-y:auto;padding-bottom:24px}
 .modal.large .privacy-note{font-size:10px;line-height:1.5;color:#71847c}
 .modal.large .primary{float:none!important;justify-self:end;min-width:150px}
 @media(max-width:600px){.modal.large>div{padding:22px 17px;max-height:94vh}.modal.large .grid{grid-template-columns:1fr}.modal.large .primary{width:100%}}
+
+
+/* Djoba Já — assinaturas, contactos directos e painel administrativo */
+.direct-contact{display:flex;align-items:center;flex-wrap:wrap;gap:9px;padding:13px;margin:12px 0;border:1px solid #dcece3;border-radius:13px;background:#f7fcf8}
+.direct-contact b{width:100%;font-size:12px;color:#24483b}
+.direct-contact a{display:inline-flex;align-items:center;justify-content:center;padding:9px 14px;border-radius:9px;background:#087a54;color:#fff;text-decoration:none;font-size:12px;font-weight:800}
+.direct-contact small{font-size:11px;color:#6c8076}
+.subscription-panel{border:1px solid #d9e9df;background:linear-gradient(160deg,#fff,#f7fcf8)}
+.subscription-status{display:grid;gap:7px;padding:16px;border-radius:14px;background:#f1faf4;border:1px solid #dcefe3}
+.subscription-status span{width:max-content;padding:5px 9px;border-radius:30px;font-size:10px;font-weight:900}
+.status-good{background:#dff5e8;color:#087a54}.status-warn{background:#fff0d9;color:#9b5a00}
+.subscription-status strong{font-size:16px;color:#173d30}.subscription-status small,.subscription-price span{font-size:11px;color:#6d8077}
+.subscription-price{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0;padding:15px;border:1px solid #e0ebe5;border-radius:12px}
+.subscription-price>strong{font-size:22px;color:#087a54}.subscription-price>strong small{font-size:11px}
+.subscription-methods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0}
+.subscription-methods article{display:grid;gap:6px;padding:12px;border:1px solid #e0ebe5;border-radius:11px;background:#fff}
+.subscription-methods b{font-size:11px}.subscription-methods strong{font-size:13px;color:#087a54;overflow-wrap:anywhere}.subscription-methods small{font-size:10px;color:#71847c}
+.subscription-proof-form{display:grid;gap:11px;padding:15px;margin:14px 0;border-radius:13px;background:#f7faf8}
+.subscription-proof-form h3,.subscription-panel h3{font-size:14px;margin:5px 0}
+.subscription-proof-form label,.subscription-settings-grid label{display:grid;gap:6px;font-size:11px;font-weight:800;color:#365448}
+.subscription-proof-form input,.subscription-proof-form select,.subscription-settings-grid input{width:100%;padding:11px;border:1px solid #dce8e3;border-radius:9px;background:#fff}
+.subscription-history{display:grid;grid-template-columns:1fr auto;gap:5px 10px;padding:12px 0;border-bottom:1px solid #e6eee9;font-size:11px}
+.subscription-history span,.subscription-history small{color:#6e8178}.subscription-history strong{grid-column:1/-1;color:#087a54}
+.subscription-admin{max-width:1180px;margin:auto}.subscription-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:20px 0}
+.subscription-kpis article{display:grid;gap:7px;padding:15px;border:1px solid #e0ebe5;border-radius:13px;background:#fff}
+.subscription-kpis small{font-size:10px;color:#71847c}.subscription-kpis strong{font-size:22px;color:#087a54}
+.subscription-admin .admin-card{padding:18px;margin:16px 0;border:1px solid #e0ebe5;border-radius:14px;background:#fff}
+.subscription-admin .admin-card h2{font-size:18px;margin:0 0 14px}
+.subscription-payment-card{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:14px 0;border-top:1px solid #edf2ee}
+.subscription-payment-card>div{display:grid;gap:5px;min-width:180px}.subscription-payment-card small{font-size:11px;color:#71847c}
+.subscription-payment-card a{font-size:12px;color:#087a54;font-weight:800}
+.subscription-admin-actions{display:flex;gap:8px}
+.subscription-admin-actions button,.subscription-payment-card button,.subscription-price-row button{border:1px solid #d7e7de;border-radius:9px;background:#fff;padding:9px 12px;font-size:11px;font-weight:800}
+.subscription-admin-actions .primary{background:#087a54;color:#fff}
+.subscription-price-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #edf2ee}
+.subscription-price-row label{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700}
+.subscription-price-row input{width:100px;padding:8px;border:1px solid #dce8e3;border-radius:8px}
+.subscription-settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:15px}
+@media(max-width:680px){.subscription-methods{grid-template-columns:1fr}.subscription-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.subscription-settings-grid{grid-template-columns:1fr}.subscription-price-row{align-items:flex-start}.subscription-payment-card{align-items:flex-start}.subscription-admin-actions{width:100%}.subscription-admin-actions button{flex:1}}
