@@ -11,12 +11,12 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   ]);
   if (providerResult.error) return Response.json({ error: "Não foi possível carregar o perfil." }, { status: 500 });
   if (!providerResult.data || !providerResult.data.subscription_public) return Response.json({ error: "Prestador não encontrado ou indisponível." }, { status: 404 });
-  const {subscription_public:_subscriptionPublic,public_contact_enabled,...publicProvider}=providerResult.data;\n  const reviews = reviewsResult.data ?? [];
+  const {subscription_public:_subscriptionPublic,public_contact_enabled:contactEnabled,...publicProvider}=providerResult.data;\n  const reviews = reviewsResult.data ?? [];
   const clientIds = [...new Set(reviews.map((r:any) => r.client_id).filter(Boolean))];
   const clients = clientIds.length ? await db.from("profiles").select("id,full_name,photo_url").in("id", clientIds) : { data: [] as any[] };
   const clientMap = new Map((clients.data ?? []).map((c:any) => [c.id, c]));
   return Response.json({
-    provider: { ...publicProvider, profile: profileResult.data ? { ...profileResult.data, phone: publicProvider.public_contact_enabled ? profileResult.data.phone : null } : null },
+    provider: { ...publicProvider, profile: profileResult.data ? { ...profileResult.data, phone: contactEnabled ? profileResult.data.phone : null } : null },
     portfolio: (portfolioResult.data ?? []).map(item => ({ ...item, url: db.storage.from("provider-portfolio").getPublicUrl(item.storage_path).data.publicUrl })),
     reviews: reviews.map((r:any) => ({ ...r, client: clientMap.get(r.client_id) ?? null })),
   });
