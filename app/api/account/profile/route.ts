@@ -30,7 +30,8 @@ export async function PATCH(request: Request) {
 
   const name = String(body.full_name ?? "").trim();
   if (name && name.length < 3) return Response.json({ error: "O nome deve ter pelo menos 3 caracteres." }, { status: 400 });
-  if (body.phone && !/^\d{9}$/.test(String(body.phone))) return Response.json({ error: "O contacto deve ter exatamente 9 dígitos." }, { status: 400 });
+  const phoneDigits=String(body.phone??"").replace(/\D/g,"").replace(/^258/,"");
+  if (body.phone && !/^\d{9}$/.test(phoneDigits)) return Response.json({ error: "O contacto deve ter exactamente 9 dígitos moçambicanos." }, { status: 400 });
 
   let photoUrl: string | undefined;
   if (photo) {
