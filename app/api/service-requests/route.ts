@@ -25,25 +25,22 @@ export async function POST(request:Request){
   location_accuracy_meters:hasValidGps?accuracy:null
  }).select().single();
  if(inserted.error)return Response.json({error:"Não foi possível guardar o pedido. Tente novamente."},{status:500});
- const row=inserted.data;
+ const row=inserted.data;let photoPath:string|null=null;
  if(photo){
   const extension=photo.type==="image/png"?"png":photo.type==="image/webp"?"webp":"jpg";
-  const path=row.id+"/"+user.id+"/"+crypto.randomUUID()+"."+extension;
-  const upload=await db.storage.from("service-request-photos").upload(path,Buffer.from(await photo.arrayBuffer()),{contentType:photo.type,upsert:false});
+  photoPath=row.id+"/"+user.id+"/"+crypto.randomUUID()+"."+extension;
+  const upload=await db.storage.from("service-request-photos").upload(photoPath,Buffer.from(await photo.arrayBuffer()),{contentType:photo.type,upsert:false});
   if(upload.error){await db.from("service_requests").delete().eq("id",row.id);return Response.json({error:"O pedido não foi enviado porque a fotografia não pôde ser guardada."},{status:500});}
-  const attachment=await db.from("service_request_attachments").insert({request_id:row.id,uploaded_by:user.id,storage_path:path,file_name:photo.name.slice(0,180),mime_type:photo.type,size_bytes:photo.size});
-  if(attachment.error){await db.storage.from("service-request-photos").remove([path]);await db.from("service_requests").delete().eq("id",row.id);return Response.json({error:"Não foi possível guardar a fotografia do pedido."},{status:500});}
+  const attachment=await db.from("service_request_attachments").insert({request_id:row.id,uploaded_by:user.id,storage_path:photoPath,file_name:photo.name.slice(0,180),mime_type:photo.type,size_bytes:photo.size});
+  if(attachment.error){await db.storage.from("service-request-photos").remove([photoPath]);await db.from("service_requests").delete().eq("id",row.id);return Response.json({error:"Não foi possível guardar a fotografia do pedido."},{status:500});}
  }
  const createdConversation=await db.from("conversations").insert({request_id:row.id}).select("id").single();
- let conversationId:string|null=createdConversation.data?.id??null;
- if(conversationId){
-  const members=await db.from("conversation_members").upsert([{conversation_id:conversationId,user_id:user.id},{conversation_id:conversationId,user_id:provider.id}],{onConflict:"conversation_id,user_id",ignoreDuplicates:true});
-  if(members.error)conversationId=null;
-  else{
-   const intro="Novo pedido enviado pelo Djoba Já\nServiço: "+service+"\nDescrição: "+details+"\nLocal: "+addressArea+"\nModalidade: "+(mode==="online"?"Online":"Presencial")+"\nData pretendida: "+preferredAt.toLocaleString("pt-MZ",{timeZone:"Africa/Maputo"})+(photo?"\nFoi anexada uma fotografia do problema.":"")+(hasValidGps?"\nA localização GPS do serviço foi partilhada com precisão de ±"+Math.round(accuracy)+" m.":"");
-   await db.from("messages").insert({conversation_id:conversationId,sender_id:user.id,body:intro.slice(0,2000),expires_at:new Date(Date.now()+30*24*60*60*1000).toISOString()});
-  }
- }
+ const conversationId:string|null=createdConversation.data?.id??null;
+ if(!conversationId){if(photoPath)await db.storage.from("service-request-photos").remove([photoPath]);await db.from("service_requests").delete().eq("id",row.id);return Response.json({error:"O pedido não foi enviado porque não foi possível abrir a conversa com o profissional."},{status:500});}
+ const members=await db.from("conversation_members").upsert([{conversation_id:conversationId,user_id:user.id},{conversation_id:conversationId,user_id:provider.id}],{onConflict:"conversation_id,user_id",ignoreDuplicates:true});
+ if(members.error){await db.from("conversations").delete().eq("id",conversationId);if(photoPath)await db.storage.from("service-request-photos").remove([photoPath]);await db.from("service_requests").delete().eq("id",row.id);return Response.json({error:"O pedido não foi enviado porque não foi possível preparar a conversa privada."},{status:500});}
+ const intro="Novo pedido enviado pelo Djoba Já\\nServiço: "+service+"\\nDescrição: "+details+"\\nLocal: "+addressArea+"\\nModalidade: "+(mode==="online"?"Online":"Presencial")+"\\nData pretendida: "+preferredAt.toLocaleString("pt-MZ",{timeZone:"Africa/Maputo"})+(photo?"\\nFoi anexada uma fotografia do problema.":"")+(hasValidGps?"\\nA localização GPS do serviço foi partilhada com precisão de ±"+Math.round(accuracy)+" m.":"");
+ await db.from("messages").insert({conversation_id:conversationId,sender_id:user.id,body:intro.slice(0,2000),expires_at:new Date(Date.now()+30*24*60*60*1000).toISOString()});
  await db.from("notifications").insert({user_id:provider.id,title:"Novo pedido de serviço",body:"Recebeu um pedido de "+service+" de um cliente. Abra Pedidos para consultar os detalhes e a fotografia.",href:"/pedidos"});
  await db.from("notifications").insert({user_id:user.id,title:"Pedido enviado com sucesso",body:"O seu pedido de "+service+" foi enviado. Pode acompanhar o estado e contactar o profissional em Pedidos.",href:"/pedidos"});
  return Response.json({request:row,conversationId,message:"Pedido enviado com sucesso. O prestador foi notificado."},{status:201});
