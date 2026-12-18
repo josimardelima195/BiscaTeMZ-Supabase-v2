@@ -9,7 +9,9 @@ export async function GET(request: Request, { params }: { params: Promise<{ requ
   return Response.json({ payment: row, suggested_amount: requestRow.estimated_amount ?? provider?.starting_price ?? null, payment_phone: "868787572", commission_percent: 7, provider_percent: 93 });
 }
 
-export async function POST(request: Request, { params }: { params: Promise<{ requestId: string }> }) {
+export async function POST(request: Request, {
+  return Response.json({error:"Os pagamentos individuais foram descontinuados. Os clientes utilizam o Djoba Já gratuitamente; apenas os prestadores pagam uma assinatura mensal."},{status:410});
+ params }: { params: Promise<{ requestId: string }> }) {
   const user = await currentUser(request); const { requestId } = await params;
   if (!user) return Response.json({ error: "Entre na sua conta." }, { status: 401 });
   const form = await request.formData(); const candidate = form.get("proof");
