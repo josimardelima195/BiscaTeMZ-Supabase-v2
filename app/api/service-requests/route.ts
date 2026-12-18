@@ -58,7 +58,7 @@ export async function GET(request:Request){
  const publicContacts=new Set((privacy.data??[]).filter((p:any)=>p.public_contact_enabled).map((p:any)=>p.id));
  const attachmentRows=await Promise.all((attachments.data??[]).map(async(a:any)=>{
   const signed=await db.storage.from("service-request-photos").createSignedUrl(a.storage_path,600);
-  return {...a,url:signed.data?.signedUrl??null};
+  const {storage_path:_storagePath,...safeAttachment}=a;return {...safeAttachment,url:signed.data?.signedUrl??null};
  }));
  const byRequest=new Map<string,any[]>();
  for(const a of attachmentRows)byRequest.set(a.request_id,[...(byRequest.get(a.request_id)??[]),a]);
