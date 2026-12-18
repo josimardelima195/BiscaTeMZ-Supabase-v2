@@ -1,4 +1,5 @@
 import { adminSupabase, currentUser } from "@/lib/supabase-server";
+import { normaliseProviderLocation } from "@/lib/location";
 
 export async function GET(request: Request) {
   const user = await currentUser(request);
@@ -6,7 +7,7 @@ export async function GET(request: Request) {
   const db = adminSupabase();
   const [profile, provider] = await Promise.all([
     db.from("profiles").select("id,full_name,phone,photo_url,role,city").eq("id", user.id).maybeSingle(),
-    db.from("provider_profiles").select("category,bio,services_offered,province,district,latitude,longitude,starting_price,years_experience,verification,available,working_hours,availability_note,mpesa_number,emola_number,bank_name,bank_account,bank_nib,balance_amount").eq("id", user.id).maybeSingle(),
+    db.from("provider_profiles").select("category,bio,services_offered,province,district,latitude,longitude,starting_price,years_experience,verification,available,working_hours,availability_note,latitude,longitude,location_accuracy_meters,location_source,mpesa_number,emola_number,bank_name,bank_account,bank_nib,balance_amount,public_contact_enabled").eq("id", user.id).maybeSingle(),
   ]);
   if (profile.error) return Response.json({ error: "Não foi possível carregar a conta." }, { status: 500 });
   const portfolio = await db.from("provider_portfolio").select("id,file_name,caption,storage_path,created_at").eq("provider_id", user.id).order("created_at", { ascending: false });
@@ -29,7 +30,8 @@ export async function PATCH(request: Request) {
 
   const name = String(body.full_name ?? "").trim();
   if (name && name.length < 3) return Response.json({ error: "O nome deve ter pelo menos 3 caracteres." }, { status: 400 });
-  if (body.phone && !/^\d{9}$/.test(String(body.phone))) return Response.json({ error: "O contacto deve ter exatamente 9 dígitos." }, { status: 400 });
+  const phoneDigits=String(body.phone??"").replace(/\D/g,"").replace(/^258/,"");
+  if (body.phone && !/^\d{9}$/.test(phoneDigits)) return Response.json({ error: "O contacto deve ter exactamente 9 dígitos moçambicanos." }, { status: 400 });
 
   let photoUrl: string | undefined;
   if (photo) {
@@ -42,19 +44,30 @@ export async function PATCH(request: Request) {
   }
 
   const profileUpdate: Record<string, unknown> = {};
-  for (const key of ["full_name", "phone", "city"]) if (body[key] !== undefined) profileUpdate[key] = String(body[key]).trim();
+  for (const key of ["full_name", "phone", "city"]) if (body[key] !== undefined) profileUpdate[key] = key==="phone"?(phoneDigits?"+258"+phoneDigits:""):String(body[key]).trim();
   if (photoUrl) profileUpdate.photo_url = photoUrl;
   if (Object.keys(profileUpdate).length) {
     const updated = await db.from("profiles").update(profileUpdate).eq("id", user.id);
     if (updated.error) return Response.json({ error: "Não foi possível atualizar os dados da conta." }, { status: 500 });
   }
 
-  const providerKeys = ["category", "bio", "services_offered", "province", "district", "latitude", "longitude", "starting_price", "years_experience", "working_hours", "availability_note", "available", "mpesa_number", "emola_number", "bank_name", "bank_account", "bank_nib"];
+  const providerKeys = ["category", "bio", "services_offered", "province", "district", "starting_price", "years_experience", "working_hours", "availability_note", "available", "public_contact_enabled", "mpesa_number", "emola_number", "bank_name", "bank_account", "bank_nib"];
   const providerUpdate: Record<string, unknown> = {};
-  for (const key of providerKeys) if (body[key] !== undefined && body[key] !== "") providerUpdate[key] = ["latitude", "longitude", "starting_price"].includes(key) ? Number(body[key]) : ["years_experience"].includes(key) ? Number(body[key]) : key === "available" ? body[key] === "true" : String(body[key]).trim();
+  for (const key of providerKeys) if (body[key] !== undefined && body[key] !== "") providerUpdate[key] = ["starting_price", "years_experience"].includes(key) ? Number(body[key]) : key === "available" || key === "public_contact_enabled" ? body[key] === "true" : String(body[key]).trim();
+  const hasLocationInput=body.latitude!==undefined||body.longitude!==undefined||body.location_accuracy_meters!==undefined;
+  const addressChanged=body.province!==undefined||body.district!==undefined;
+  if(hasLocationInput){
+    const latitude=String(body.latitude??"").trim(),longitude=String(body.longitude??"").trim(),accuracy=Number(body.location_accuracy_meters);
+    if(latitude&&longitude){const location=normaliseProviderLocation(String(body.province??""),String(body.district??""),Number(latitude),Number(longitude),accuracy);providerUpdate.province=location.province;providerUpdate.latitude=location.latitude;providerUpdate.longitude=location.longitude;providerUpdate.location_accuracy_meters=location.accuracy;providerUpdate.location_source=location.source;}
+    else{providerUpdate.latitude=null;providerUpdate.longitude=null;providerUpdate.location_accuracy_meters=null;providerUpdate.location_source="needs_confirmation";}
+  }else if(addressChanged){
+    providerUpdate.latitude=null;providerUpdate.longitude=null;providerUpdate.location_accuracy_meters=null;providerUpdate.location_source="needs_confirmation";
+    if(/muhala/i.test(String(body.district??"")))providerUpdate.province="Nampula";
+  }
   if (Object.keys(providerUpdate).length) {
     const updated = await db.from("provider_profiles").update(providerUpdate).eq("id", user.id);
     if (updated.error) return Response.json({ error: "Não foi possível atualizar os dados profissionais." }, { status: 500 });
+    if(providerUpdate.province){const cityUpdate=await db.from("profiles").update({city:String(providerUpdate.province)}).eq("id",user.id);if(cityUpdate.error)return Response.json({error:"Os dados profissionais foram guardados, mas não foi possível actualizar a cidade do perfil."},{status:500});}
   }
-  return Response.json({ ok: true, photo_url: photoUrl ?? null });
+  return Response.json({ ok: true, photo_url: photoUrl ?? null, locationSaved:providerUpdate.location_source==="gps", locationWarning:providerUpdate.location_source==="needs_confirmation"?"A localização GPS não foi guardada porque a precisão era insuficiente ou não correspondia à província. Confirme a zona e tente novamente.":null });
 }

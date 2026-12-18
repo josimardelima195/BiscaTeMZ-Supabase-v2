@@ -25,8 +25,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     const updated = await db.from("service_requests").update({ status: "accepted", accepted_at: new Date().toISOString() }).eq("id", id).eq("status", "requested");
     if (updated.error) return Response.json({ error: "Não foi possível aceitar o pedido." }, { status: 500 });
     const amount = Number(row.estimated_amount).toLocaleString("pt-MZ");
-    await db.from("notifications").insert({ user_id: row.client_id, title: "Pedido aceite e orçamento enviado", body: `O prestador aceitou o pedido de ${row.service} com uma estimativa de ${amount} MZN.`, href: `/pagamento/${id}` });
-    await db.from("messages").insert({ conversation_id: conversation.id, sender_id: row.provider_id, body: `Olá! Vi a sua requisição dos meus serviços. A estimativa da mão de obra é ${amount} MZN${row.estimate_note ? `. Observação: ${row.estimate_note}` : ""}. Podemos combinar aqui os detalhes. Depois do pagamento confirmado pela administração, o serviço poderá começar.`, expires_at: new Date(Date.now() + 15 * 24 * 60 * 60 * 1000).toISOString() });
+    await db.from("notifications").insert({ user_id: row.client_id, title: "Pedido aceite e orçamento enviado", body: `O prestador aceitou o pedido de ${row.service} com uma estimativa de ${amount} MZN.`, href: "/pedidos" });
+    await db.from("messages").insert({ conversation_id: conversation.id, sender_id: row.provider_id, body: `Olá! Vi a sua requisição dos meus serviços. A estimativa da mão de obra é ${amount} MZN${row.estimate_note ? `. Observação: ${row.estimate_note}` : ""}. Podemos combinar aqui os detalhes do serviço.`, expires_at: new Date(Date.now() + 15 * 24 * 60 * 60 * 1000).toISOString() });
   }
   return Response.json({ conversationId: conversation.id });
 }
