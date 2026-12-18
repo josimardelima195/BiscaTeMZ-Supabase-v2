@@ -7,8 +7,6 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if (role?.role !== "admin") return Response.json({ error: "A conclusão da prestação é feita apenas pela administração." }, { status: 403 });
   const { data: row } = await db.from("service_requests").select().eq("id", id).single();
   if (!row || !["accepted", "scheduled"].includes(row.status)) return Response.json({ error: "Este pedido não pode ser concluído." }, { status: 403 });
-  const { data: payment } = await db.from("service_payments").select("status,payout_status").eq("request_id", id).maybeSingle();
-  if (!payment || !["paid", "authorized"].includes(payment.status)) return Response.json({ error: "O serviço só pode ser concluído depois da confirmação do pagamento pelo administrador." }, { status: 409 });
   const updated = await db.from("service_requests").update({ status: "completed" }).eq("id", id);
   if (updated.error) return Response.json({ error: "Não foi possível concluir o serviço." }, { status: 500 });
   const { count } = await db.from("service_requests").select("id", { count: "exact", head: true }).eq("provider_id", user.id).eq("status", "completed");
