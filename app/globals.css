@@ -126,3 +126,23 @@ main{padding-bottom:112px}.modal{z-index:50;overflow-y:auto;padding-bottom:24px}
 .registration-success small{color:#71847c;font-size:11px}
 .registration-success .primary{float:none!important;margin-top:8px}
 @media(max-width:600px){.registration-shell{padding:22px 17px!important;max-height:94vh!important}.registration-fields,.registration-upload-grid{grid-template-columns:1fr}.registration-field-wide{grid-column:auto}.registration-location{align-items:flex-start;flex-direction:column}.registration-location .location-consent{width:100%}.registration-title{font-size:26px}.registration-upload{min-height:125px}}
+
+
+/* Refinamento visual do formulário de prestador já existente */
+.modal.large>div{width:min(680px,100%);padding:clamp(20px,4vw,34px);gap:14px;border:1px solid #e0eee7;box-shadow:0 28px 90px #071f1830}
+.modal.large>div>p:first-of-type{margin:0 0 2px;font-size:10px;letter-spacing:1.5px}
+.modal.large>div>h2{margin:0;font-size:clamp(25px,4vw,34px);letter-spacing:-.7px}
+.modal.large .progress-steps{display:flex;align-items:center;gap:12px;margin:4px 0 8px}
+.modal.large .progress-steps span{display:flex;align-items:center;gap:6px;color:#71847c;font-size:12px;font-weight:800}
+.modal.large .progress-steps span.on,.modal.large .progress-steps span.done{color:#087a54}
+.modal.large .progress-steps span small{font-size:11px}
+.modal.large .progress-steps i{height:1px;background:#dce8e3;flex:1}
+.modal.large .grid{gap:12px}
+.modal.large input,.modal.large textarea,.modal.large select{min-height:44px;border:1px solid #dce8e3;border-radius:11px;background:#fff;padding:11px 12px;font-size:13px;color:#12352d;outline:none}
+.modal.large input:focus,.modal.large textarea:focus,.modal.large select:focus{border-color:#087a54;box-shadow:0 0 0 3px #087a5415}
+.modal.large textarea{min-height:92px;resize:vertical}
+.modal.large .upload{display:grid;gap:8px;padding:15px;border:1px dashed #b8d7c6;border-radius:13px;background:#fbfefc;color:#23463a;font-size:12px}
+.modal.large .upload input{border:0;padding:5px 0;background:transparent}
+.modal.large .privacy-note{font-size:10px;line-height:1.5;color:#71847c}
+.modal.large .primary{float:none!important;justify-self:end;min-width:150px}
+@media(max-width:600px){.modal.large>div{padding:22px 17px;max-height:94vh}.modal.large .grid{grid-template-columns:1fr}.modal.large .primary{width:100%}}
