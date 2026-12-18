@@ -20,6 +20,8 @@ export async function GET(request: Request) {
 }
 
 export async function PATCH(request: Request) {
+  return Response.json({error:"A gestão de pagamentos individuais foi descontinuada. Consulte apenas o histórico de transacções."},{status:410});
+
   const user = await requireAdmin(request); if (!user) return Response.json({ error: "Acesso administrativo recusado." }, { status: 403 });
   const body = await request.json(); if (!body.id || !["confirm", "reject", "mark_payout_sent"].includes(body.action)) return Response.json({ error: "Ação inválida." }, { status: 400 });
   const db = adminSupabase(); const { data: payment } = await db.from("service_payments").select("*").eq("id", body.id).maybeSingle();
