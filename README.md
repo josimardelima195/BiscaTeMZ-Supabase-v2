@@ -1,6 +1,6 @@
-# BiscaTeMZ — versão Supabase
+# Djoba Já — plataforma de serviços em Moçambique
 
-Aplicação pronta para Vercel com uma única plataforma de dados: **Supabase** (Postgres + autenticação + armazenamento). Não usa Firebase nem Google Drive.
+Aplicação Next.js para Vercel com uma única plataforma de dados: **Supabase** (Postgres + autenticação + armazenamento). Não usa Firebase nem Google Drive.
 
 ## O que já funciona
 
@@ -80,3 +80,38 @@ npm run dev
 ```
 
 Preencha `.env.local` com as mesmas quatro variáveis da Vercel e abra `http://localhost:3000`.
+
+
+## Modelo comercial e assinaturas de prestadores
+
+- Os clientes usam a plataforma sem mensalidade e combinam o pagamento do serviço directamente com o profissional.
+- Apenas os prestadores pagam uma assinatura mensal para manter o perfil visível e receber novos pedidos.
+- Cada novo prestador recebe 30 dias gratuitos. Quando a aprovação administrativa acontece depois do fim desse prazo, o período gratuito é iniciado/renovado na aprovação, salvo se já existir uma assinatura paga.
+- O vencimento é processado diariamente por `pg_cron`. O sistema envia aviso até 3 dias antes, abre um período de tolerância de 3 dias após o vencimento e suspende o perfil público no fim da tolerância.
+- O comprovativo de assinatura é enviado para o bucket privado `subscription-proofs`. A equipa administrativa confirma ou rejeita manualmente em `/admin/assinaturas`.
+- A aprovação renova a assinatura por 30 dias. Os comprovativos, decisões e operações administrativas ficam registados.
+- Os valores por categoria são configuráveis no painel. Os valores iniciais inseridos (99 MT para categorias gerais e 149 MT para algumas categorias profissionais) são parâmetros de arranque e devem ser confirmados antes do lançamento comercial.
+- Os números de M-Pesa/e-Mola, dados de NIB e instruções de pagamento devem ser configurados pelo administrador no painel. Não existe integração automática com as carteiras móveis; a confirmação é manual.
+
+## Painéis e rotas
+
+- `/admin`: aprovação de prestadores e visão operacional.
+- `/admin/assinaturas`: comprovativos, aprovação/rejeição, preços por categoria, dados de pagamento e suspensão/reactivação.
+- `/admin/pedidos`: estados dos pedidos de serviço.
+- `/admin/transacoes`: consulta apenas do histórico do antigo modelo de pagamentos individuais.
+- `/conta#assinatura`: estado do plano, prazo, instruções de pagamento, envio de comprovativo e histórico do prestador.
+
+## Segurança adicional
+
+- O directório público é servido por API no servidor. A API não devolve coordenadas exactas; quando o visitante autoriza localização, calcula a distância aproximada.
+- O número de telefone do prestador só aparece publicamente quando o próprio activa a opção de divulgação na conta. A chamada e o WhatsApp usam o indicativo de Moçambique.
+- O BI e os comprovativos de assinatura permanecem em buckets privados, com URLs temporários apenas para a administração.
+- As políticas RLS limitam membros de conversas e avaliações aos participantes/autorizados.
+- Os registos antigos de pagamentos individuais não são apagados; a submissão e a gestão desses pagamentos estão desactivadas.
+
+## Migrações recentes
+
+- `20261218193536_provider_subscriptions_and_secure_public_directory.sql`
+- `20261218194500_security_rls_hardening.sql`
+
+As migrações correspondentes foram aplicadas no projecto Supabase conectado. Ao preparar outro ambiente, confirme o estado da base de dados antes de as executar para evitar duplicação de versões.
