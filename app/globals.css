@@ -63,3 +63,66 @@ main{padding-bottom:112px}.modal{z-index:50;overflow-y:auto;padding-bottom:24px}
 /* Painel de notificações moderno */
 .notification-panel{border-right:0!important;padding:18px!important;border:1px solid var(--line);border-radius:22px;background:linear-gradient(160deg,#f3fbf7,#fff 72%);box-shadow:0 14px 35px rgba(8,50,38,.07);align-self:start}.notification-head{display:flex;align-items:center;gap:10px;padding-bottom:15px;border-bottom:1px solid #dceee4}.notification-head h3{margin:0!important;font-size:16px}.notification-head small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.notification-bell{display:grid;place-items:center;width:38px;height:38px;border-radius:13px;background:#dff5e9;color:var(--green);font-size:22px;font-weight:900}.bell-action{margin-left:auto;width:34px;height:34px;border:0;border-radius:11px;background:#fff;color:var(--green);box-shadow:0 4px 12px #087a5420;font-size:20px}.notification-list{display:grid;gap:8px;padding:14px 0}.notice-card{display:grid;grid-template-columns:12px 1fr 12px;gap:9px;align-items:start;padding:10px;border-radius:13px;background:#fff;text-decoration:none;color:var(--ink);border:1px solid transparent;transition:background .16s,transform .16s,border-color .16s}.notice-card:hover{background:#f0faf4;border-color:#cce8d9;transform:translateX(2px)}.notice-card .notice-icon{color:#df3d4f;font-size:12px;line-height:17px}.notice-card b,.notice-card small{display:block}.notice-card b{font-size:11px}.notice-card small{margin-top:4px;color:var(--muted);font-size:10px;line-height:1.35}.notice-card i{color:var(--green);font-size:20px;font-style:normal;line-height:15px}.notice-empty{display:flex;align-items:center;gap:10px;padding:12px;border-radius:13px;background:#fff;color:var(--green)}.notice-empty>span{font-size:18px}.notice-empty p{margin:0;font-size:11px;color:var(--ink)}.notice-empty small{color:var(--muted)}.notification-enable{width:100%;padding:10px;border:1px solid #bfe0ce;border-radius:11px;background:#e9f8ef;color:var(--green);font-size:11px;font-weight:850}.quick-job-photo{width:100%;height:150px;object-fit:cover;border-radius:12px;margin:-4px 0 12px}.quick-job-form label{display:grid;gap:6px;color:var(--muted);font-size:11px;font-weight:800}
 @media(max-width:700px){.notification-panel{margin-bottom:20px}.notification-head{padding-bottom:12px}.quick-job-photo{height:175px}}
+
+
+/* Djoba Já — cadastro profissional simples e acessível */
+.registration-modal{overflow-y:auto;align-items:center}
+.registration-shell{width:min(720px,100%)!important;max-height:min(92vh,920px)!important;overflow-y:auto;gap:0!important;padding:clamp(20px,4vw,38px)!important;border:1px solid #e0eee7;box-shadow:0 28px 90px #071f1830}
+.registration-eyebrow{margin:0 0 22px!important;font-size:10px!important;letter-spacing:1.6px!important;color:#087a54!important}
+.registration-progress{display:grid;gap:12px;margin-bottom:24px}
+.registration-progress .progress-steps{display:flex;align-items:center;gap:12px;max-width:300px}
+.registration-progress .progress-steps span{display:flex;align-items:center;gap:7px;color:#71847c;font-size:12px;font-weight:800}
+.registration-progress .progress-steps span b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#edf4f0;color:#60756c}
+.registration-progress .progress-steps span.on b,.registration-progress .progress-steps span.done b{background:#087a54;color:white}
+.registration-progress .progress-steps i{height:1px;background:#dce8e3;flex:1}
+.registration-progress-track{height:4px;background:#edf3ef;border-radius:9px;overflow:hidden}
+.registration-progress-track span{display:block;height:100%;background:#087a54;border-radius:9px;transition:width .2s}
+.registration-title{font-size:clamp(25px,4vw,34px);letter-spacing:-.8px;margin:0!important}
+.registration-intro{color:#637770;font-size:13px;line-height:1.6;margin:8px 0 22px}
+.registration-section-head{display:flex;gap:12px;align-items:center;margin:4px 0 18px}
+.registration-section-head>span{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#eaf8f1;color:#087a54;font-weight:900}
+.registration-section-head h3{margin:0;font-size:15px}
+.registration-section-head p{margin:4px 0 0;color:#71847c;font-size:11px}
+.registration-fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.registration-field{display:grid;gap:6px;min-width:0;color:#23463a;font-size:12px;font-weight:800}
+.registration-field>span small{color:#71847c;font-weight:500}
+.registration-field input,.registration-field select,.registration-field textarea,.registration-phone{width:100%;min-width:0;min-height:44px;padding:11px 12px;border:1px solid #dce8e3;border-radius:11px;background:#fff;color:#12352d;outline:none}
+.registration-field input:focus,.registration-field select:focus,.registration-field textarea:focus,.registration-phone:focus-within{border-color:#087a54;box-shadow:0 0 0 3px #087a5415}
+.registration-field textarea{min-height:90px;resize:vertical}
+.registration-field-wide{grid-column:1/-1}
+.registration-phone{display:flex;align-items:center;gap:8px;padding:0 12px}
+.registration-phone b{color:#087a54;font-size:12px}
+.registration-phone input{border:0!important;box-shadow:none!important;padding-left:0}
+.field-counter{justify-self:end;color:#82958f;font-size:10px;font-weight:500}
+.registration-optional{margin-top:16px;padding:13px 14px;border:1px solid #e2ece6;border-radius:12px}
+.registration-optional summary{cursor:pointer;color:#087a54;font-size:12px;font-weight:800}
+.registration-optional summary small{margin-left:7px;color:#71847c;font-weight:500}
+.registration-optional .registration-fields{margin-top:15px}
+.registration-location{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;padding:14px;border:1px solid #e2ece6;border-radius:13px;background:#f8fcf9}
+.registration-location div{display:grid;gap:4px}
+.registration-location b{font-size:12px}
+.registration-location small,.registration-privacy{font-size:10px;line-height:1.5;color:#71847c}
+.registration-location .location-consent{white-space:nowrap;border:1px solid #cfe3d9;border-radius:9px;background:#fff;color:#087a54;padding:9px 11px;font-size:11px;font-weight:800}
+.registration-privacy{margin:8px 0 0}
+.registration-actions{display:flex;justify-content:flex-end;margin-top:20px}
+.registration-actions .primary{float:none!important;min-width:150px}
+.registration-actions-split{justify-content:space-between}
+.registration-back{border:1px solid #dce8e3;border-radius:10px;background:#fff;padding:10px 15px;color:#34594a;font-weight:800}
+.registration-upload-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.registration-upload{position:relative;display:grid;gap:7px;align-content:start;min-height:150px;padding:16px;border:1px dashed #b8d7c6;border-radius:14px;background:#fbfefc;cursor:pointer}
+.registration-upload input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.registration-upload .upload-symbol{font-size:22px;color:#087a54}
+.registration-upload b{font-size:12px;color:#23463a}
+.registration-upload b em{font-style:normal;color:#bd3450;font-size:9px}
+.registration-upload small{font-size:10px;color:#71847c}
+.registration-upload strong{align-self:end;color:#087a54;font-size:11px;overflow-wrap:anywhere}
+.registration-upload:focus-within,.registration-upload:hover{border-color:#087a54;background:#f3fbf6}
+.optional-upload{background:#fff}
+.registration-message{margin:14px 0 0;padding:11px 13px;border-radius:10px;background:#fff7e8;color:#78541a;font-size:12px;line-height:1.5}
+.registration-success{display:grid;justify-items:start;gap:12px;padding:22px 0 8px}
+.success-mark{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:#e6f7ee;color:#087a54;font-size:28px;font-weight:900}
+.registration-success h2{margin:0;font-size:27px}
+.registration-success p{margin:0;color:#526d60;font-size:13px;line-height:1.6}
+.registration-success small{color:#71847c;font-size:11px}
+.registration-success .primary{float:none!important;margin-top:8px}
+@media(max-width:600px){.registration-shell{padding:22px 17px!important;max-height:94vh!important}.registration-fields,.registration-upload-grid{grid-template-columns:1fr}.registration-field-wide{grid-column:auto}.registration-location{align-items:flex-start;flex-direction:column}.registration-location .location-consent{width:100%}.registration-title{font-size:26px}.registration-upload{min-height:125px}}
