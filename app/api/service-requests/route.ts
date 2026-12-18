@@ -64,10 +64,9 @@ export async function GET(request:Request){
  for(const a of attachmentRows)byRequest.set(a.request_id,[...(byRequest.get(a.request_id)??[]),a]);
  const requests=rows.map((row:any)=>{
   const conversation=Array.isArray(row.conversation)?row.conversation[0]:row.conversation;
-  const accepted=["accepted","scheduled","completed"].includes(row.status);
   return {...row,conversation,attachments:byRequest.get(row.id)??[],
    client_phone:row.provider_id===user.id?row.client?.phone??null:null,
-   provider_phone:row.client_id===user.id&&publicContacts.has(row.provider_id)?row.provider?.phone??null:row.client_id===user.id&&accepted?row.provider?.phone??null:null,
+   provider_phone:row.client_id===user.id&&publicContacts.has(row.provider_id)?row.provider?.phone??null:null,
    map_url:row.service_latitude!=null&&row.service_longitude!=null?"https://www.google.com/maps?q="+row.service_latitude+","+row.service_longitude:null,
    client:row.client?{full_name:row.client.full_name,photo_url:row.client.photo_url}:null,
    provider:row.provider?{full_name:row.provider.full_name,photo_url:row.provider.photo_url}:null};
