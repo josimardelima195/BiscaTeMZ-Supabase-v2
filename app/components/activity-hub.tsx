@@ -25,6 +25,11 @@ export default function ActivityHub({mode}:Props){
   if(!accepted.ok){window.alert(aj.error??"O orçamento foi enviado, mas não foi possível aceitar o pedido.");await load();return;}
   window.location.href="/?chat="+aj.conversationId+"&request="+id;
  }
+ async function completeService(id:string){
+  if(!window.confirm("Confirmar que o serviço foi concluído? O cliente será notificado e poderá avaliar o trabalho."))return;
+  setCompleteBusy(id);const response=await authFetch("/api/requests/"+id+"/complete",{method:"POST"}),result=await response.json();setCompleteBusy("");
+  if(!response.ok){window.alert(result.error??"Não foi possível concluir.");return;}await load();
+ }
  async function review(id:string){
   const raw=window.prompt("Quantas estrelas atribui a este serviço? (1 a 5)","5");if(raw===null)return;
   const rating=Number(raw);if(!Number.isInteger(rating)||rating<1||rating>5){window.alert("Escolha um número entre 1 e 5.");return;}
@@ -56,7 +61,7 @@ export default function ActivityHub({mode}:Props){
      {!clientSide&&r.status==="requested"&&<div className="provider-quote-action"><label>Orçamento da mão de obra (MZN)<input type="number" min="1" step="0.01" placeholder="Ex.: 1500" value={quote[r.id]??""} onChange={e=>setQuote(current=>({...current,[r.id]:e.target.value}))}/></label><label>Observação (opcional)<input maxLength={600} placeholder="O que está incluído no valor?" value={quoteNote[r.id]??""} onChange={e=>setQuoteNote(current=>({...current,[r.id]:e.target.value}))}/></label><button disabled={actionBusy===r.id} onClick={()=>void quoteAndAccept(r.id)}>{actionBusy===r.id?"A enviar…":"Enviar orçamento e aceitar pedido"}</button></div>}<div className="request-card-actions">
       {phone&&<><a href={"tel:"+phone}>Ligar {clientSide?"ao prestador":"ao cliente"}</a><a target="_blank" rel="noreferrer" href={"https://wa.me/"+wa+"?text="+encodeURIComponent(message)}>WhatsApp</a></>}
       {chatHref&&<a className="request-chat-link" href={chatHref}>Abrir chat</a>}
-      {clientSide&&r.status==="completed"&&<button disabled={ratingBusy===r.id} onClick={()=>void review(r.id)}>{ratingBusy===r.id?"A guardar…":"★ Avaliar serviço"}</button>}
+      {clientSide&&r.status==="completed"&&<button disabled={ratingBusy===r.id} onClick={()=>void review(r.id)}>{ratingBusy===r.id?"A guardar…":"★ Avaliar serviço"}</button>}{!clientSide&&["accepted","scheduled"].includes(r.status)&&<button disabled={completeBusy===r.id} onClick={()=>void completeService(r.id)}>{completeBusy===r.id?"A actualizar…":"✓ Marcar como concluído"}</button>}
      </div>
      {clientSide&&<p className="request-followup-note">{r.status==="requested"?"O pedido foi enviado e o profissional recebeu uma notificação. Se demorar, pode ligar, enviar WhatsApp ou escrever no chat.":r.status==="completed"?"O serviço foi concluído. Partilhe a sua avaliação para ajudar outros clientes.":"Pode acompanhar a conversa e combinar os detalhes directamente com o profissional."}</p>}
     </article>
