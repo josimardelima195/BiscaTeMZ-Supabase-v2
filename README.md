@@ -112,6 +112,18 @@ Preencha `.env.local` com as mesmas quatro variáveis da Vercel e abra `http://l
 ## Migrações recentes
 
 - `20261218193536_provider_subscriptions_and_secure_public_directory.sql`
-- `20261218194341_security_rls_hardening.sql`
+- `20261218194341_security_rls_hardening.sql`\n- `20261218201831_verified_provider_gps_and_service_request_photos.sql`
 
 As migrações correspondentes foram aplicadas no projecto Supabase conectado. Ao preparar outro ambiente, confirme o estado da base de dados antes de as executar para evitar duplicação de versões.
+
+
+## Localização e pedidos de serviço
+
+- O browser recolhe a localização com alta precisão, sem usar posições antigas em cache. O fluxo procura a melhor leitura GPS durante até 25 segundos e só aceita coordenadas com precisão declarada até 150 metros.
+- As coordenadas antigas foram limpas porque não tinham metadados de precisão e havia registos com localizações incompatíveis com a província indicada. As províncias e os bairros foram preservados; os prestadores devem actualizar o GPS na sua conta.
+- As coordenadas dos prestadores são validadas contra limites geográficos amplos da província. O caso conhecido de Muhala é corrigido para Nampula. Se o GPS não corresponder à província, as coordenadas não são guardadas e o perfil continua a mostrar a zona textual.
+- A distância só é calculada quando existe GPS recente e validado; não se apresenta uma distância inventada a partir de um endereço aproximado.
+- Clientes podem partilhar GPS preciso no pedido e anexar uma fotografia do dano/problema (JPG, PNG ou WebP até 8 MB). A descrição, a zona, a data, as coordenadas e os anexos ficam associados ao pedido.
+- Cada novo pedido cria uma conversa privada imediata, notifica o prestador e disponibiliza ao cliente chamadas e WhatsApp. Os anexos ficam num bucket privado e apenas os participantes conseguem obter links temporários.
+- O prestador pode enviar orçamento, aceitar o pedido, conversar e marcar o serviço como concluído. O cliente recebe uma notificação e pode avaliar o trabalho.
+- A precisão real depende do GPS, do dispositivo, da rede e das condições físicas. A aplicação não promete precisão absoluta; rejeita posições com erro declarado superior a 150 metros para evitar distâncias manifestamente falsas.
