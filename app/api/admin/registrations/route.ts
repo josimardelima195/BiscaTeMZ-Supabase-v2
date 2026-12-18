@@ -21,6 +21,17 @@ export async function PATCH(request: Request) {
   const db = adminSupabase(); const { data: docs } = await db.from("provider_documents").select("kind").eq("provider_id", b.id).eq("status", "pending");
   const docUpdate = await db.from("provider_documents").update({ status: b.status, reviewed_by: user.id, reviewed_at: new Date().toISOString() }).eq("provider_id", b.id).eq("status", "pending"); if (docUpdate.error) return Response.json({ error: "Não foi possível atualizar o estado dos documentos." }, { status: 500 });
   const profileUpdate = await db.from("provider_profiles").update({ verification: b.status, certificate_count: (docs ?? []).filter(x => x.kind === "certificate" || x.kind === "licence").length }).eq("id", b.id); if (profileUpdate.error) return Response.json({ error: "Não foi possível atualizar o estado do prestador." }, { status: 500 });
+  if (b.status === "approved") {
+    const { data: subscription } = await db.from("provider_subscriptions").select("status,current_period_end,trial_ends_at").eq("provider_id", b.id).maybeSingle();
+    if (subscription && !subscription.current_period_end && (!subscription.trial_ends_at || new Date(subscription.trial_ends_at).getTime() <= Date.now())) {
+      const start = new Date(), end = new Date(start.getTime() + 30 * 24 * 60 * 60 * 1000);
+      const reset = await db.from("provider_subscriptions").update({ status: "trial", trial_started_at: start.toISOString(), trial_ends_at: end.toISOString(), updated_at: start.toISOString() }).eq("provider_id", b.id);
+      if (reset.error) return Response.json({ error: "Perfil aprovado, mas não foi possível iniciar o período gratuito." }, { status: 500 });
+    }
+    await db.from("provider_profiles").update({ subscription_public: true }).eq("id", b.id);
+  } else {
+    await db.from("provider_profiles").update({ subscription_public: false }).eq("id", b.id);
+  }
   await db.from("notifications").insert({ user_id: b.id, title: b.status === "approved" ? "Perfil aprovado" : "Cadastro recusado", body: b.status === "approved" ? "O seu perfil está visível e pode receber pedidos." : "Revise os seus dados e documentos.", href: "/" }); return Response.json({ ok: true });
 }
 
