@@ -6,7 +6,7 @@ async function authFetch(url:string,init:RequestInit={}){const token=(await supa
 type Props={mode:"pedidos"|"conversas"};
 function statusLabel(status:string){return status==="requested"?"A aguardar resposta":status==="accepted"?"Aceite pelo prestador":status==="scheduled"?"Agendado":status==="completed"?"Serviço concluído":status==="cancelled"?"Cancelado":status;}
 export default function ActivityHub({mode}:Props){
- const [profile,setProfile]=useState<any>(null),[items,setItems]=useState<any[]>([]),[conversations,setConversations]=useState<any[]>([]),[error,setError]=useState(""),[loading,setLoading]=useState(true),[ratingBusy,setRatingBusy]=useState("");
+ const [profile,setProfile]=useState<any>(null),[items,setItems]=useState<any[]>([]),[conversations,setConversations]=useState<any[]>([]),[error,setError]=useState(""),[loading,setLoading]=useState(true),[ratingBusy,setRatingBusy]=useState(""),[actionBusy,setActionBusy]=useState(""),[completeBusy,setCompleteBusy]=useState(""),[quote,setQuote]=useState<Record<string,string>>({}),[quoteNote,setQuoteNote]=useState<Record<string,string>>({});
  const load=async()=>{
   const p=await authFetch("/api/account/profile"),pj=await p.json();
   if(!p.ok){window.location.href="/";return;}
