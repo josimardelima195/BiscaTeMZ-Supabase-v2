@@ -38,18 +38,23 @@ export async function PATCH(request: Request) {
 export async function DELETE(request: Request) {
   const user = await admin(request); if (!user) return Response.json({ error: "Acesso administrativo recusado." }, { status: 403 });
   const body = await request.json().catch(() => ({})); const id = String(body.id ?? ""); if (!id || id === user.id) return Response.json({ error: "Não pode remover a própria conta administrativa." }, { status: 400 });
-  const db = adminSupabase(); const { data: provider } = await db.from("provider_profiles").select("id").eq("id", id).maybeSingle(); if (!provider) return Response.json({ error: "Prestador não encontrado." }, { status: 404 });
-  const { count: requestCount } = await db.from("service_requests").select("id", { count: "exact", head: true }).or(`client_id.eq.${id},provider_id.eq.${id}`);
-  if ((requestCount ?? 0) > 0) {
-    const archived = await db.from("provider_profiles").update({ verification: "rejected", available: false, deactivated_at: new Date().toISOString() }).eq("id", id);
+  const db = adminSupabase(); const role=await db.from("profiles").select("role").eq("id",id).maybeSingle();if(role.data?.role!=="provider")return Response.json({error:"Só pode remover prestadores."},{status:403}); const { data: provider } = await db.from("provider_profiles").select("id").eq("id", id).maybeSingle(); if (!provider) return Response.json({ error: "Prestador não encontrado." }, { status: 404 });
+  const { count: requestCount,error:historyError } = await db.from("service_requests").select("id", { count: "exact", head: true }).or(`client_id.eq.${id},provider_id.eq.${id}`);
+  if(historyError||requestCount===null)return Response.json({error:"Não foi possível verificar o histórico."},{status:503});
+  const payments=await db.from("subscription_payments").select("id").eq("provider_id",id).limit(1);
+  if(payments.error)return Response.json({error:"Não foi possível verificar as mensalidades."},{status:503});
+  if (requestCount>0||payments.data.length>0) {
+    const archived = await db.from("provider_profiles").update({ verification: "rejected", available: false, subscription_public:false, deactivated_at: new Date().toISOString() }).eq("id", id);
     if (archived.error) return Response.json({ error: "Não foi possível desactivar a conta." }, { status: 500 });
     await db.from("notifications").insert({ user_id: id, title: "Conta removida", body: "O seu perfil foi removido da pesquisa pública pela administração.", href: "/" });
     await db.from("admin_access_logs").insert({ admin_id: user.id, resource_type: "provider", resource_id: id, action: "deactivate_account_with_history" });
     return Response.json({ ok: true, mode: "deactivated", message: "Conta removida da plataforma pública; o histórico foi preservado." });
   }
-  const docs = await db.from("provider_documents").select("storage_path").eq("provider_id", id); if (docs.data?.length) await db.storage.from("private-documents").remove(docs.data.map(x => x.storage_path));
-  const portfolio = await db.from("provider_portfolio").select("storage_path").eq("provider_id", id); if (portfolio.data?.length) await db.storage.from("provider-portfolio").remove(portfolio.data.map(x => x.storage_path));
+  const docs = await db.from("provider_documents").select("storage_path").eq("provider_id", id);
+  const portfolio = await db.from("provider_portfolio").select("storage_path").eq("provider_id", id); if(docs.error||portfolio.error)return Response.json({error:"Não foi possível verificar os ficheiros."},{status:503});
   const deleted = await db.auth.admin.deleteUser(id); if (deleted.error) return Response.json({ error: "Não foi possível remover a conta. " + deleted.error.message }, { status: 500 });
+  if(docs.data.length)await db.storage.from("private-documents").remove(docs.data.map(x=>x.storage_path));
+  if(portfolio.data.length)await db.storage.from("provider-portfolio").remove(portfolio.data.map(x=>x.storage_path));
   await db.from("admin_access_logs").insert({ admin_id: user.id, resource_type: "provider", resource_id: id, action: "delete_account" });
   return Response.json({ ok: true });
 }

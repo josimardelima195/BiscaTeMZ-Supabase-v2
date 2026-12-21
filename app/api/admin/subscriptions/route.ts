@@ -3,14 +3,17 @@ async function admin(request:Request){const u=await currentUser(request);if(!u)r
 export async function GET(request:Request){
  const user=await admin(request);if(!user)return Response.json({error:"Acesso administrativo recusado."},{status:403});
  const db=adminSupabase();
- const [{data:subs},{data:payments},{data:prices},{data:settings},{count:providers}]=await Promise.all([
-  db.from("provider_subscriptions").select("*,profile:profiles!provider_subscriptions_provider_id_fkey(full_name,phone),provider:provider_profiles!provider_subscriptions_provider_id_fkey(category,province,district,verification,subscription_public)").order("updated_at",{ascending:false}),
+ const results=await Promise.all([
+  db.from("provider_subscriptions").select("*,profile:profiles!provider_subscriptions_provider_id_fkey(full_name,phone)").order("updated_at",{ascending:false}),
   db.from("subscription_payments").select("*,profile:profiles!subscription_payments_provider_id_fkey(full_name,phone)").order("created_at",{ascending:false}),
   db.from("subscription_category_prices").select("*").order("category"),
   db.from("subscription_settings").select("*").eq("id",true).maybeSingle(),
-  db.from("provider_profiles").select("id",{count:"exact",head:true})
+  db.from("provider_profiles").select("id,category,province,district,verification,subscription_public",{count:"exact"}).is("deactivated_at",null)
  ]);
- const rows=subs??[],pay=payments??[],now=Date.now();
+ if(results.some(result=>result.error))return Response.json({error:"Não foi possível carregar os dados das mensalidades."},{status:500});
+ const [{data:subs},{data:payments},{data:prices},{data:settings},{count:providers,data:profiles}]=results;
+ const byId=new Map((profiles??[]).map(p=>[p.id,p]));
+ const rows=(subs??[]).filter(s=>byId.has(s.provider_id)).map(s=>({...s,provider:byId.get(s.provider_id)})),pay=payments??[],now=Date.now();
  const counts={providers:providers??0,trial:rows.filter(s=>s.status==="trial"&&new Date(s.trial_ends_at).getTime()>now).length,active:rows.filter(s=>s.status==="active"&&new Date(s.current_period_end??0).getTime()>now).length,past_due:rows.filter(s=>s.status==="past_due").length,suspended:rows.filter(s=>s.status==="suspended"||s.admin_suspended).length,expired:rows.filter(s=>new Date(s.current_period_end??s.trial_ends_at).getTime()<=now).length,pending:pay.filter(p=>p.status==="pending").length,approved:pay.filter(p=>p.status==="approved").length,rejected:pay.filter(p=>p.status==="rejected").length,revenue:pay.filter(p=>p.status==="approved").reduce((sum,p)=>sum+Number(p.amount),0)};
  const paymentsWithProof=await Promise.all(pay.map(async p=>({...p,proof_url:p.proof_storage_path?(await db.storage.from("subscription-proofs").createSignedUrl(p.proof_storage_path,600)).data?.signedUrl??null:null})));
  return Response.json({subscriptions:rows,payments:paymentsWithProof,prices:prices??[],settings,counts});

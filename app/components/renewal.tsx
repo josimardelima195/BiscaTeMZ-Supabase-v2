@@ -1,10 +1,12 @@
 "use client";
 import {useEffect,useState} from "react";
 import {usePathname} from "next/navigation";
+import {passwordOK,passHint} from "@/lib/registration";
 import {browserSupabase} from "@/lib/supabase";
 
 export default function Renewal(){
  const path=usePathname();
+ const [reset,setReset]=useState(false),[note,setNote]=useState(""),[saving,setSaving]=useState(false);
  const [plan,setPlan]=useState<any>(null),[hidden,setHidden]=useState(""),[now,setNow]=useState(Date.now);
  useEffect(()=>{
    const db=browserSupabase();
@@ -18,12 +20,28 @@ export default function Renewal(){
        if(version===current){setPlan(result);setNow(Date.now())}
      }catch{}
    }
-   const {data:{subscription}}=db.auth.onAuthStateChange((_,session)=>{void refresh(session?.access_token)});
+   const {data:{subscription}}=db.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY")setReset(true);void refresh(session?.access_token)});
    const sync=()=>{void db.auth.getSession().then(r=>refresh(r.data.session?.access_token))};
    const tick=setInterval(()=>setNow(Date.now()),30000);
    window.addEventListener("focus",sync);
    return ()=>{version++;subscription.unsubscribe();clearInterval(tick);window.removeEventListener("focus",sync)};
  },[path]);
+ if(reset)return <div className="dj-reset"><form className="dj-info" onSubmit={async e=>{
+   e.preventDefault();
+   const form=new FormData(e.currentTarget),password=String(form.get("pass"));
+   if(!passwordOK(password)){setNote(passHint);return}
+   if(password!==form.get("again")){setNote("As palavras-passe não coincidem.");return}
+   setSaving(true);
+   try{
+    const {error}=await browserSupabase().auth.updateUser({password});
+    if(error){setNote("Não foi possível alterar. Use uma senha diferente ou peça outro link.");return}
+    setReset(false);window.location.replace(path.startsWith("/admin")?"/admin":"/conta");
+   }catch{setNote("Verifique a ligação e tente novamente.")}finally{setSaving(false)}
+ }}><h2>Nova palavra-passe</h2><p>{passHint}</p>
+ <input type="password" name="pass" autoComplete="new-password" placeholder="Nova palavra-passe" required/>
+ <input type="password" name="again" autoComplete="new-password" placeholder="Repetir palavra-passe" required/>
+ {note&&<p role="alert">{note}</p>}<button className="primary" disabled={saving}>Guardar palavra-passe</button>
+ <button type="button" onClick={()=>setReset(false)}>Cancelar</button></form></div>;
  const sub=plan?.subscription;
  if(!sub||sub.admin_suspended||path.startsWith("/admin"))return null;
  const expiry=sub.current_period_end||sub.trial_ends_at;

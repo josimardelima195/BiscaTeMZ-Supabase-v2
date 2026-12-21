@@ -1,3 +1,4 @@
+import {registrationErrors} from "@/lib/registration";
 import { adminSupabase } from "@/lib/supabase-server";
 import { normaliseProviderLocation } from "@/lib/location";
 const docKinds = new Set(["bi_front","bi_back","certificate","licence","nuit","criminal_record"]);
@@ -12,9 +13,12 @@ export async function POST(request: Request) {
   try {
     stage = "ler formulário"; const form = await request.formData(); const data = JSON.parse(String(form.get("data") ?? "{}")) as Record<string,string>;
     const photo = form.get("photo"); const docs = form.getAll("documents").filter((x): x is File => x instanceof File); const types = String(form.get("documentTypes") ?? "").split("|");
-    if (!data.name || !/^\d{9}$/.test((data.phone ?? "").replace(/\D/g,"")) || !/^\S+@\S+\.\S+$/.test(data.email ?? "") || String(data.password ?? "").length < 6 || !data.category || !data.province || !data.district || (data.bio ?? "").length < 20) return Response.json({error:"Preencha todos os dados obrigatórios e use uma palavra-passe de pelo menos 6 caracteres."},{status:400});
-    if (!(photo instanceof File) || !/^image\/(jpeg|png|webp)$/.test(photo.type) || photo.size > 5*1024*1024) return Response.json({error:"Foto obrigatória: JPG, PNG ou WebP até 5 MB."},{status:400});
-    if (docs.length < 2 || !types.includes("bi_front") || !types.includes("bi_back") || docs.some(x=>x.size>8*1024*1024)) return Response.json({error:"Envie BI frente e verso; cada ficheiro até 8 MB."},{status:400});
+    const issue=Object.values(registrationErrors(data,true))[0];
+    if(issue)return Response.json({error:issue},{status:400});
+    for(const field of ["category","province","bio","district","name"])data[field]=data[field].trim();
+    data.price=data.price.replace(",",".");
+    if (!(photo instanceof File) || !/^image\/(jpeg|png|webp)$/.test(photo.type) || photo.size===0 || photo.size > 5*1024*1024) return Response.json({error:"Foto obrigatória: JPG, PNG ou WebP até 5 MB."},{status:400});
+    if (types.length!==docs.length || types.some(kind=>!docKinds.has(kind)) || docs.length < 2 || !types.includes("bi_front") || !types.includes("bi_back") || docs.some(x=>!x.size||(!x.type.startsWith("image/")&&x.type!=="application/pdf")||x.size>8*1024*1024)) return Response.json({error:"Envie BI frente e verso; cada ficheiro até 8 MB."},{status:400});
     stage = "criar conta"; const db=adminSupabase();
     const created=await db.auth.admin.createUser({email:data.email.trim().toLowerCase(),password:String(data.password),email_confirm:true,user_metadata:{full_name:data.name.slice(0,120),role:"provider"}});
     if(created.error || !created.data.user)return Response.json({error:created.error?.message||"Não foi possível criar a conta."},{status:409});

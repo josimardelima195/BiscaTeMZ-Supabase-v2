@@ -63,3 +63,56 @@
 .detail-shell .detail-contact-card span{font-size:13px}
 .detail-shell .detail-contact-card strong{font-size:21px}
 .dj-profile .detail-gallery:empty{display:none}
+
+.modal .dj-field,.dj-field{display:grid;gap:6px;min-width:0;font-size:13px;font-weight:700;color:#214e41;text-align:left}
+.dj-field :is(input,textarea,select){min-width:0;width:100%;margin:0}
+.dj-field textarea{line-height:1.5}
+.modal .dj-count{color:#086446;font-size:13px}
+.modal .dj-invalid{font-size:13px;color:#9a3223;background:#fff4ed;padding:10px;border-radius:10px;line-height:1.6;text-align:left}
+.mz-login,.dj-reset{display:grid;place-items:center;min-height:100dvh;background:radial-gradient(ellipse at top right,#157c5c,#07382f 65%);padding:18px}
+.dj-reset{position:fixed;inset:0;z-index:9999;overflow:auto}
+.mz-login form,.dj-reset form{width:min(100%,415px);display:grid;gap:16px;padding:clamp(20px,5vw,38px);background:white;border-radius:26px;box-shadow:0 24px 66px #04271f45;color:#123e33}
+.mz-login h1{margin:0;font-size:28px;letter-spacing:-1px}
+.mz-login label{display:grid;gap:7px;font-size:14px;font-weight:600}
+.mz-login small,.mz-hero small{letter-spacing:2px;font-weight:800;font-size:11px}
+.mz-logo{font-weight:950;letter-spacing:-1px;font-size:24px;color:#07684a;text-decoration:none;margin-right:auto}
+:is(.mz-admin,.mz-login,.dj-reset) input{width:100%;font-size:16px;border-radius:13px;border:1px solid #cddfd8;background:white;color:#153931;padding:14px}
+:is(.mz-admin,.mz-login,.dj-reset) button{background:#e3f2eb;border:0;color:#145444;border-radius:12px;font-weight:700;padding:12px 16px;cursor:pointer}
+.mz-login button[type=button]{background:transparent}
+.mz-login button:not([type]),.dj-reset button.primary,.mz-admin .mz-yes,.mz-admin button[aria-pressed=true]{background:#087752;color:white}
+.mz-admin button:disabled,.mz-login button:disabled{opacity:.6;cursor:wait}
+.mz-admin{background:#f2f7f5;min-height:100vh;color:#123b31;padding:0 0 70px}
+.mz-wrap{width:min(1080px,94%);margin:auto}
+.mz-top,.mz-actions,.mz-filters,.mz-person{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mz-top{padding:18px 0}
+.mz-hero{background:radial-gradient(circle at 96% -35%,#1c9169,transparent 63%),#083c33;color:white;border-radius:24px;padding:clamp(18px,4vw,34px)}
+.mz-hero small{color:#a5f0ca}
+.mz-hero h1{margin:8px 0 22px;font-size:clamp(28px,4vw,42px);color:white;letter-spacing:-1.4px}
+.mz-metrics,.mz-links,.mz-stat{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.mz-metrics>div{background:#ffffff12;border:1px solid #ffffff24;border-radius:15px;padding:16px;color:#e1f7ec;font-size:14px}
+.mz-metrics strong{display:block;font-size:30px;margin-bottom:4px;color:white}
+.mz-links{margin:16px 0 28px}
+.mz-links a,.mz-admin article{display:block;padding:20px;background:white;border:1px solid #deebe4;border-radius:17px;box-shadow:0 4px 16px #0b473008;overflow-wrap:anywhere}
+.mz-links a{color:#076447;font-weight:800;text-decoration:none}
+.mz-links a:hover{border-color:#0a7653}
+.mz-links span{display:block;margin-top:6px;font-size:13px;font-weight:500;color:#49685c}
+.mz-stat{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mz-stat progress{display:block;width:100%;accent-color:#12865e}
+.mz-filters{margin:16px 0}
+.mz-row{margin-top:14px}
+.mz-person>div{flex:1;min-width:145px}
+.mz-person img{width:58px;height:58px;border-radius:17px;object-fit:cover}
+.mz-person h3,.mz-person p{margin:4px 0}
+.mz-row p,.mz-stat p{color:#49665b;font-size:14px;line-height:1.5}
+.mz-person b{border-radius:16px;background:#eef6f1;padding:7px 12px;font-size:12px}
+.mz-admin details{border-block:1px solid #e4eee9;margin:16px 0;padding:14px 0}
+.mz-admin summary{cursor:pointer;font-weight:700;color:#086649}
+.mz-actions button:first-child{color:#aa372e;background:#fff2ef;margin-right:auto}
+.mz-admin .docs{display:flex;gap:14px;flex-wrap:wrap}
+.mz-admin .docs>div{display:grid;gap:6px}
+@media(max-width:680px){
+.mz-metrics{grid-template-columns:1fr 1fr;gap:7px}.mz-metrics>div{font-size:12px;padding:12px}
+.mz-stat,.mz-links{grid-template-columns:1fr}.mz-links a{display:flex;justify-content:space-between;align-items:center;font-size:14px;padding:14px}.mz-links span{margin:0;font-size:12px}
+.mz-admin article{padding:14px}.mz-admin button{padding:12px 10px;font-size:12px}.mz-actions,.mz-filters{gap:6px}
+.modal.large .grid:has(.dj-field){grid-template-columns:1fr}
+}

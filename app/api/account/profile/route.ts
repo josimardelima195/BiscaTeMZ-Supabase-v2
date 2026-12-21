@@ -1,3 +1,4 @@
+import {wordCount} from "@/lib/registration";
 import { adminSupabase, currentUser } from "@/lib/supabase-server";
 import { normaliseProviderLocation } from "@/lib/location";
 
@@ -28,6 +29,13 @@ export async function PATCH(request: Request) {
     if (candidate instanceof File && candidate.size > 0) photo = candidate;
   } else body = await request.json();
 
+  if(body.bio!==undefined){
+    const bio=String(body.bio??"").trim();
+    if(wordCount(bio)<25||bio.length>1200){
+      const old=await adminSupabase().from("provider_profiles").select("bio").eq("id",user.id).maybeSingle();
+      if(old.error||(old.data&&bio!==(old.data.bio??"").trim()))return Response.json({error:"A descrição deve ter pelo menos 25 palavras e até 1 200 caracteres."},{status:400});
+    }
+  }
   const name = String(body.full_name ?? "").trim();
   if (name && name.length < 3) return Response.json({ error: "O nome deve ter pelo menos 3 caracteres." }, { status: 400 });
   const phoneDigits=String(body.phone??"").replace(/\D/g,"").replace(/^258/,"");
