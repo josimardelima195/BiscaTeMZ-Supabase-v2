@@ -16,13 +16,13 @@ export async function getPreciseLocation(options:{maxAccuracyMeters?:number;time
   try{
    watchId=navigator.geolocation.watchPosition(position=>{
     const {latitude,longitude,accuracy}=position.coords;
-    if(!Number.isFinite(latitude)||!Number.isFinite(longitude)||!Number.isFinite(accuracy)||latitude < -90||latitude>90||longitude < -180||longitude>180)return;
+    if(!Number.isFinite(latitude)||!Number.isFinite(longitude)||accuracy<=0||!Number.isFinite(accuracy)||latitude < -90||latitude>90||longitude < -180||longitude>180)return;
     if(!best||accuracy<best.accuracy)best={latitude,longitude,accuracy};
-    if(accuracy<=35)finish();
+    if(accuracy>0&&accuracy<=maxAccuracy)finish();
    },error=>{
     if(error.code===1)finish(new Error("Permita o acesso à localização nas definições do navegador."));
-    else if(error.code===2&&!best)finish(new Error("O GPS não conseguiu determinar a posição. Verifique o sinal e tente novamente."));
-   },{enableHighAccuracy:true,timeout:timeoutMs,maximumAge:0});
+    
+   },{enableHighAccuracy:true,timeout:timeoutMs,maximumAge:30000});
   }catch{finish(new Error("Não foi possível iniciar o GPS neste dispositivo."));}
  });
 }

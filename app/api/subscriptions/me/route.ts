@@ -2,13 +2,23 @@ import { adminSupabase,currentUser } from "@/lib/supabase-server";
 export async function GET(request:Request){
  const user=await currentUser(request);if(!user)return Response.json({error:"Entre na sua conta."},{status:401});
  const db=adminSupabase();
- const [{data:profile},{data:subscription},{data:prices},{data:settings},{data:payments}]=await Promise.all([
-  db.from("profiles").select("role").eq("id",user.id).maybeSingle(),
+ const {data:profile}=await db.from("profiles").select("role").eq("id",user.id).maybeSingle();
+ if(profile?.role!=="provider")return Response.json({subscription:null});
+ if(new URL(request.url).searchParams.has("summary")){
+   const [sub,proof]=await Promise.all([
+     db.from("provider_subscriptions").select("provider_id,status,trial_ends_at,current_period_end,admin_suspended").eq("provider_id",user.id).maybeSingle(),
+     db.from("subscription_payments").select("id").eq("provider_id",user.id).eq("status","pending").limit(1)
+   ]);
+   return Response.json({subscription:sub.data,pending:!!proof.data?.length});
+ }
+ const month=new Date(Date.now()+7200000).toISOString().slice(0,7)+"-01";
+ const [views,{data:subscription},{data:prices},{data:settings},{data:payments}]=await Promise.all([
+  db.from("provider_monthly_views").select("visits").eq("provider_id",user.id).eq("month_start",month).maybeSingle(),
   db.from("provider_subscriptions").select("*").eq("provider_id",user.id).maybeSingle(),
   db.from("subscription_category_prices").select("category,monthly_price").eq("active",true).order("category"),
   db.from("subscription_settings").select("mpesa_number,mpesa_recipient,emola_number,emola_recipient,bank_name,bank_account_name,bank_nib,payment_instructions").eq("id",true).maybeSingle(),
   db.from("subscription_payments").select("id,amount,payment_method,sender_name,transaction_reference,status,rejection_reason,submitted_at,reviewed_at").eq("provider_id",user.id).order("created_at",{ascending:false}).limit(12)
  ]);
- if(profile?.role!=="provider")return Response.json({error:"Esta área é exclusiva para prestadores."},{status:403});
- return Response.json({subscription,prices:prices??[],payment_settings:settings??null,payments:payments??[]});
+
+ return Response.json({monthlyViews:views.error?null:views.data?.visits??0,subscription,prices:prices??[],payment_settings:settings??null,payments:payments??[]});
 }

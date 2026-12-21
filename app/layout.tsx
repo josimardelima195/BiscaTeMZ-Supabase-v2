@@ -1,4 +1,6 @@
+import Renewal from "./components/renewal";
 import "./globals.css";
+import "./djoba.css";
 import type { Metadata } from "next";
-export const metadata: Metadata = { title: "Djoba Já", description: "Serviços confiáveis em Moçambique · Djoba Já" };
-export default function Layout({ children }: Readonly<{ children: React.ReactNode }>) { return <html lang="pt-MZ"><body>{children}</body></html>; }
+export const metadata: Metadata = { title: "Djoba MZ", description: "Serviços confiáveis em Moçambique · Djoba MZ" };
+export default function Layout({ children }: Readonly<{ children: React.ReactNode }>) { return <html lang="pt-MZ"><body>{children}<Renewal/></body></html>; }

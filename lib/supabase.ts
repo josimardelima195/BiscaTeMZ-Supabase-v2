@@ -7,4 +7,7 @@ function browserStorage(){
   try { for(const key of Object.keys(window.localStorage)) if(key.startsWith(`sb-${projectRef}-auth-token`)) window.localStorage.removeItem(key); } catch {}
   return window.sessionStorage;
 }
-export const browserSupabase = () => createClient(url, publishable, { auth: { storage: browserStorage(), persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+const createBrowserClient = () => createClient(url, publishable, { auth: { storage: browserStorage(), persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+
+let shared: ReturnType<typeof createBrowserClient> | undefined;
+export const browserSupabase = () => typeof window==="undefined"?createBrowserClient():(shared??=createBrowserClient());

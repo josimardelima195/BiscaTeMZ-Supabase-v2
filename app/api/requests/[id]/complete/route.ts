@@ -12,6 +12,6 @@ export async function POST(request:Request,{params}:{params:Promise<{id:string}>
  const {count}=await db.from("service_requests").select("id",{count:"exact",head:true}).eq("provider_id",row.provider_id).eq("status","completed");
  await db.from("provider_profiles").update({completed_services:count??0}).eq("id",row.provider_id);
  await db.from("notifications").insert({user_id:row.client_id,title:"Serviço concluído",body:"O prestador marcou o pedido de "+row.service+" como concluído. Pode deixar uma avaliação.",href:"/pedidos"});
- await db.from("notifications").insert({user_id:row.provider_id,title:"Serviço concluído",body:"O pedido foi marcado como concluído. Obrigado por utilizar o Djoba Já.",href:"/pedidos"});
+ await db.from("notifications").insert({user_id:row.provider_id,title:"Serviço concluído",body:"O pedido foi marcado como concluído. Obrigado por utilizar o Djoba MZ.",href:"/pedidos"});
  return Response.json({ok:true});
 }

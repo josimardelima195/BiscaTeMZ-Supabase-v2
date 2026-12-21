@@ -6,10 +6,14 @@ export async function POST(request:Request){
  if(!methods.has(method)||sender.length<2||sender.length>120||reference.length<3||reference.length>120)return Response.json({error:"Preencha o método, nome do remetente e referência da transação."},{status:400});
  if(!(candidate instanceof File)||candidate.size<100||candidate.size>8*1024*1024||!["image/jpeg","image/png","image/webp","application/pdf"].includes(candidate.type))return Response.json({error:"Envie um comprovativo JPG, PNG, WebP ou PDF até 8 MB."},{status:400});
  const db=adminSupabase();
+ if(method==="nib"){
+  const {data}=await db.from("subscription_settings").select("bank_nib").eq("id",true).maybeSingle();
+  if(!data?.bank_nib||data.bank_nib==="72848348494949")return Response.json({error:"Transferência indisponível."},{status:400});
+ }
  const [{data:profile},{data:subscription},{data:price},{data:pending}] = await Promise.all([
   db.from("provider_profiles").select("category").eq("id",user.id).maybeSingle(),
   db.from("provider_subscriptions").select("*").eq("provider_id",user.id).maybeSingle(),
-  db.from("subscription_category_prices").select("monthly_price").eq("category",(await db.from("provider_profiles").select("category").eq("id",user.id).maybeSingle()).data?.category??"").maybeSingle(),
+  db.from("subscription_category_prices").select("monthly_price").eq("active",true).eq("category",(await db.from("provider_profiles").select("category").eq("id",user.id).maybeSingle()).data?.category??"").maybeSingle(),
   db.from("subscription_payments").select("id").eq("provider_id",user.id).eq("status","pending").maybeSingle()
  ]);
  if(!profile||!subscription)return Response.json({error:"Perfil profissional ou assinatura não encontrados."},{status:404});

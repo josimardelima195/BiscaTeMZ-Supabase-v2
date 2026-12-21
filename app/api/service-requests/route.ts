@@ -39,7 +39,7 @@ export async function POST(request:Request){
  if(!conversationId){if(photoPath)await db.storage.from("service-request-photos").remove([photoPath]);await db.from("service_requests").delete().eq("id",row.id);return Response.json({error:"O pedido não foi enviado porque não foi possível abrir a conversa com o profissional."},{status:500});}
  const members=await db.from("conversation_members").upsert([{conversation_id:conversationId,user_id:user.id},{conversation_id:conversationId,user_id:provider.id}],{onConflict:"conversation_id,user_id",ignoreDuplicates:true});
  if(members.error){await db.from("conversations").delete().eq("id",conversationId);if(photoPath)await db.storage.from("service-request-photos").remove([photoPath]);await db.from("service_requests").delete().eq("id",row.id);return Response.json({error:"O pedido não foi enviado porque não foi possível preparar a conversa privada."},{status:500});}
- const intro="Novo pedido enviado pelo Djoba Já\\nServiço: "+service+"\\nDescrição: "+details+"\\nLocal: "+addressArea+"\\nModalidade: "+(mode==="online"?"Online":"Presencial")+"\\nData pretendida: "+preferredAt.toLocaleString("pt-MZ",{timeZone:"Africa/Maputo"})+(photo?"\\nFoi anexada uma fotografia do problema.":"")+(hasValidGps?"\\nA localização GPS do serviço foi partilhada com precisão de ±"+Math.round(accuracy)+" m.":"");
+ const intro="Novo pedido enviado pelo Djoba MZ\\nServiço: "+service+"\\nDescrição: "+details+"\\nLocal: "+addressArea+"\\nModalidade: "+(mode==="online"?"Online":"Presencial")+"\\nData pretendida: "+preferredAt.toLocaleString("pt-MZ",{timeZone:"Africa/Maputo"})+(photo?"\\nFoi anexada uma fotografia do problema.":"")+(hasValidGps?"\\nA localização GPS do serviço foi partilhada com precisão de ±"+Math.round(accuracy)+" m.":"");
  await db.from("messages").insert({conversation_id:conversationId,sender_id:user.id,body:intro.slice(0,2000),expires_at:new Date(Date.now()+30*24*60*60*1000).toISOString()});
  await db.from("notifications").insert({user_id:provider.id,title:"Novo pedido de serviço",body:"Recebeu um pedido de "+service+" de um cliente. Abra Pedidos para consultar os detalhes e a fotografia.",href:"/pedidos"});
  await db.from("notifications").insert({user_id:user.id,title:"Pedido enviado com sucesso",body:"O seu pedido de "+service+" foi enviado. Pode acompanhar o estado e contactar o profissional em Pedidos.",href:"/pedidos"});
@@ -48,7 +48,7 @@ export async function POST(request:Request){
 export async function GET(request:Request){
  const user=await currentUser(request);if(!user)return Response.json({error:"Não autorizado"},{status:401});
  const db=adminSupabase();
- const {data,error}=await db.from("service_requests").select("*,client:profiles!service_requests_client_id_fkey(full_name,photo_url,phone),provider:profiles!service_requests_provider_id_fkey(full_name,photo_url,phone),conversation:conversations(id)").or("client_id.eq."+user.id+",provider_id.eq."+user.id).order("created_at",{ascending:false});
+ const {data,error}=await db.from("service_requests").select("*,client:profiles!service_requests_client_id_fkey(full_name,photo_url,phone),provider:profiles!service_requests_provider_id_fkey(full_name,photo_url,phone),conversation:conversations(id),reviews(rating)").or("client_id.eq."+user.id+",provider_id.eq."+user.id).order("created_at",{ascending:false});
  if(error)return Response.json({error:"Não foi possível carregar os pedidos."},{status:500});
  const rows=data??[],ids=rows.map((r:any)=>r.id),providerIds=[...new Set(rows.map((r:any)=>r.provider_id))];
  const [privacy,attachments]=await Promise.all([
@@ -64,7 +64,7 @@ export async function GET(request:Request){
  for(const a of attachmentRows)byRequest.set(a.request_id,[...(byRequest.get(a.request_id)??[]),a]);
  const requests=rows.map((row:any)=>{
   const conversation=Array.isArray(row.conversation)?row.conversation[0]:row.conversation;
-  return {...row,conversation,attachments:byRequest.get(row.id)??[],
+  return {...row,reviews:Array.isArray(row.reviews)?row.reviews:row.reviews?[row.reviews]:[],conversation,attachments:byRequest.get(row.id)??[],
    client_phone:row.provider_id===user.id?row.client?.phone??null:null,
    provider_phone:row.client_id===user.id&&publicContacts.has(row.provider_id)?row.provider?.phone??null:null,
    map_url:row.service_latitude!=null&&row.service_longitude!=null?"https://www.google.com/maps?q="+row.service_latitude+","+row.service_longitude:null,
