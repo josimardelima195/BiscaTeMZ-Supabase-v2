@@ -1,0 +1,43 @@
+.mz-shade{position:fixed;inset:0;z-index:10000;background:#062b26a8;display:grid;place-items:center;padding:12px;backdrop-filter:blur(5px)}
+.mz-wizard{width:min(100%,530px);min-width:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:#fff;color:#153e34;max-height:calc(100dvh - 24px);border-radius:24px;overflow:hidden;box-shadow:0 20px 60px #02251d50;text-align:left}
+.mz-head{background:linear-gradient(115deg,#073e33,#0a7054);padding:16px 22px;color:#fff}
+.mz-head>div,.mz-bottom>div,.mz-discover,.mz-find,.mz-switch{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mz-head h2{margin:2px 0 12px;color:white;font-size:24px;letter-spacing:-.65px}
+.mz-head small{color:#c7f7dd;font-size:12px;font-weight:750;letter-spacing:1px}
+.mz-head button{color:white;background:#ffffff21;width:34px;height:34px;font-size:23px;border-radius:50%;border:0;padding:0}
+.mz-track span{font-size:13px;flex:1;border-top:4px solid #ffffff40;padding-top:6px;color:#c5e2d8}
+.mz-track .reached{border-color:#98f5be;color:#fff;font-weight:750}
+.mz-fields{overflow:auto;overscroll-behavior:contain;padding:16px 22px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-content:start}
+.mz-fields label{display:grid;gap:5px;font-size:14px;font-weight:700;min-width:0;color:#234e40}
+.mz-fields :is(input,textarea,select),.mz-find :is(input,select){display:block;width:100%;min-width:0;box-sizing:border-box;border:1px solid #cbded5;background:#fbfdfc;padding:10px 12px;border-radius:11px;font:400 16px/1.3 system-ui;color:#153e34;min-height:44px;margin:0}
+.mz-fields textarea{resize:vertical}
+.mz-fields :focus,.mz-find :focus{outline:2px solid #15966d;outline-offset:1px}
+.mz-fields [aria-invalid=true]{border-color:#bc4937}
+.mz-fields p,.mz-fields small,.mz-bottom p{font-size:13px;line-height:1.4;font-weight:500;margin:0;color:#416259}
+.mz-trial{background:#ebf8f0;border-radius:12px;padding:10px}
+.mz-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.mz-switch{background:#edf5f1;border-radius:15px;padding:4px;gap:3px}
+.mz-switch button,.mz-bottom button,.mz-fields .mz-geo,.mz-discover button{border:none;font-weight:700;min-height:44px;flex:1;font-size:14px;padding:8px 6px;border-radius:12px;background:transparent;color:#145342}
+.mz-switch button[aria-pressed=true],.mz-bottom button:last-child{background:#087553;color:white;box-shadow:0 3px 7px #08443420}
+.mz-fields summary{color:#076449;cursor:pointer;font-size:14px;font-weight:650}
+.mz-fields details label{margin-top:8px}
+.mz-fields .mz-file{position:relative;display:flex;align-items:center;gap:12px;border:1px dashed #95bda9;padding:10px;border-radius:14px;overflow:hidden;cursor:pointer}
+.mz-file span{display:grid;place-items:center;font-size:22px;background:#def4e8;width:36px;height:36px;border-radius:11px;flex-shrink:0}
+.mz-file div{min-width:0}
+.mz-file small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.mz-file input{position:absolute;inset:0;opacity:0;cursor:pointer;height:100%}
+.mz-file:focus-within{outline:2px solid #15966d}
+.mz-bottom{border-top:1px solid #e2eee8;padding:12px 22px max(12px,env(safe-area-inset-bottom))}
+.mz-bottom p{margin-bottom:8px;color:#8d361e}
+.mz-bottom button,.mz-fields .mz-geo{background:#edf7f2;font-size:16px}
+.mz-bottom button:last-child{flex:2}
+.mz-find,.mz-discover{margin:12px 0;flex-wrap:wrap}
+.mz-find>*{flex:1 1 180px}
+.mz-discover{justify-content:flex-start;gap:6px}
+.mz-discover button{background:#e3f6eb;padding:10px 14px;flex:0 1 auto}
+.mz-discover button:first-child{background:#084b3b;color:white}
+@media(max-width:600px){.mz-shade{padding:0}.mz-wizard{max-height:100dvh;border-radius:18px}.mz-fields{padding:12px 16px;gap:10px}.mz-head{padding:10px 16px}.mz-head h2{font-size:21px;margin:0 0 9px}.mz-discover button{font-size:13px;flex:1;padding:8px}.mz-switch button{font-size:13px}.mz-bottom{padding-inline:16px}}
+@media(max-height:580px){.mz-head h2,.mz-track{display:none!important}.mz-head{padding-block:5px}.mz-bottom{padding-block:6px}}
+
+.mz-shade{height:var(--wizard-height,100dvh);bottom:auto;box-sizing:border-box;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.mz-wizard{max-height:100%}.mz-discover{position:relative;z-index:2;max-width:540px}

@@ -4,7 +4,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   const { id } = await params;
   const db = adminSupabase();
   const [providerResult, profileResult, portfolioResult, reviewsResult] = await Promise.all([
-    db.from("provider_profiles").select("id,category,bio,services_offered,province,district,starting_price,years_experience,verification,certificate_count,completed_services,rating,review_count,available,working_hours,availability_note,subscription_public,public_contact_enabled").eq("id", id).eq("verification", "approved").is("deactivated_at",null).maybeSingle(),
+    db.from("provider_profiles").select("id,is_company,category,bio,services_offered,province,district,starting_price,years_experience,verification,certificate_count,completed_services,rating,review_count,available,working_hours,availability_note,subscription_public,public_contact_enabled").eq("id", id).eq("verification", "approved").is("deactivated_at",null).maybeSingle(),
     db.from("profiles").select("id,full_name,phone,photo_url,city").eq("id", id).maybeSingle(),
     db.from("provider_portfolio").select("id,file_name,caption,storage_path,created_at").eq("provider_id", id).order("created_at", { ascending: false }),
     db.from("reviews").select("id,client_id,rating,comment,created_at").eq("provider_id", id).order("created_at", { ascending: false }).limit(50),

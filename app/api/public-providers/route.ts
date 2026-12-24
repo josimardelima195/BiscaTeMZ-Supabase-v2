@@ -10,7 +10,7 @@ export async function GET(request:Request){
  const hasLocation=url.searchParams.has("lat")&&url.searchParams.has("lng")&&Number.isFinite(lat)&&lat>=-90&&lat<=90&&Number.isFinite(lng)&&lng>=-180&&lng<=180;
  const db=adminSupabase();
  const {data:providers,error}=await db.from("provider_profiles")
-  .select("id,category,bio,services_offered,province,district,starting_price,years_experience,certificate_count,completed_services,rating,review_count,available,working_hours,availability_note,latitude,longitude,location_accuracy_meters,subscription_public,public_contact_enabled")
+  .select("id,is_company,category,bio,services_offered,province,district,starting_price,years_experience,certificate_count,completed_services,rating,review_count,available,working_hours,availability_note,latitude,longitude,location_accuracy_meters,subscription_public,public_contact_enabled")
   .eq("verification","approved").eq("subscription_public",true).is("deactivated_at",null);
  if(error)return Response.json({error:"Não foi possível carregar os profissionais."},{status:500});
  const ids=(providers??[]).map(p=>p.id);

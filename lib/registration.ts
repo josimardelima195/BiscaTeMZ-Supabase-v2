@@ -9,13 +9,16 @@ export function emailOK(value:string){
 export function registrationErrors(d:Record<string,unknown>,provider=false){
  const v=(k:string)=>typeof d[k]==="string"?(d[k] as string).trim():"";
  const errors:Record<string,string>={};
- if((v("name").match(/\p{L}/gu)?.length??0)<3||v("name").length>120||!/^[-\p{L}\p{M} .’']+$/u.test(v("name")))errors.name="Indique o nome completo, com pelo menos três letras.";
+ const company=provider&&d.kind==="company";
+ if(company){
+  if(!/\p{L}/u.test(v("name"))||v("name").length<2||v("name").length>120||/[<>]/.test(v("name")))errors.name="Indique o nome da empresa.";
+ }else if((v("name").match(/\p{L}/gu)?.length??0)<3||v("name").length>120||!/^[-\p{L}\p{M} .’']+$/u.test(v("name")))errors.name="Indique o nome completo, com pelo menos três letras.";
  if(!/^\d{9}$/.test(v("phone")))errors.phone="Indique os 9 dígitos do contacto, sem +258.";
  if(!emailOK(v("email")))errors.email="Indique um e-mail válido, como nome@gmail.com.";
  if(typeof d.password!=="string"||!passwordOK(d.password))errors.password=passHint;
  if(!provider)return errors;
  if(!/\p{L}/u.test(v("district"))||v("district").length<2||v("district").length>120)errors.district="Indique o distrito ou bairro.";
- if(!categories.includes(v("category")))errors.category="Seleccione a profissão.";
+ if(!(company?sectors:categories).includes(v("category")))errors.category=company?"Escolha o sector.":"Seleccione a profissão.";
  if(!provinces.includes(v("province")))errors.province="Seleccione a província.";
  if(!/^\d{1,8}(?:[.,]\d{1,2})?$/.test(v("price")))errors.price="Indique o preço inicial em MT ou 0 para combinar.";
  if(!/^\d{1,2}$/.test(v("experience")))errors.experience="Indique os anos completos de experiência, de 0 a 99.";
@@ -26,3 +29,5 @@ export function registrationErrors(d:Record<string,unknown>,provider=false){
 
 export const categories=["Eletricista","Canalizador","Pedreiro","Pintor","Carpinteiro","Serralheiro","Técnico de frio","Mecânico","Motorista","Entregador","Cabeleireiro","Esteticista","Costureira","Cozinheiro","Fotógrafo","Designer","Programador","Professor","Explicador","Psicólogo","Enfermeiro","Médico","Consultor","Contabilista","Advogado","Jardineiro","Limpeza doméstica","Segurança","Outro"];
 export const provinces=["Maputo Cidade","Maputo Província","Gaza","Inhambane","Sofala","Manica","Tete","Zambézia","Nampula","Cabo Delgado","Niassa"];
+
+export const sectors=["Segurança privada","Limpeza profissional","Marketing e publicidade","Decoração de eventos","Organização de eventos","Catering e pastelaria","Som e iluminação","Fotografia e vídeo","Construção e obras","Manutenção e reparações","Transportes e mudanças","Informática e tecnologia","Consultoria empresarial","Jardinagem e paisagismo","Desinfestação","Outros serviços"];

@@ -8,7 +8,7 @@ export async function GET(request: Request) {
   const db = adminSupabase();
   const [profile, provider] = await Promise.all([
     db.from("profiles").select("id,full_name,phone,photo_url,role,city").eq("id", user.id).maybeSingle(),
-    db.from("provider_profiles").select("category,bio,services_offered,province,district,latitude,longitude,starting_price,years_experience,verification,available,working_hours,availability_note,latitude,longitude,location_accuracy_meters,location_source,mpesa_number,emola_number,bank_name,bank_account,bank_nib,balance_amount,public_contact_enabled").eq("id", user.id).maybeSingle(),
+    db.from("provider_profiles").select("is_company,category,bio,services_offered,province,district,latitude,longitude,starting_price,years_experience,verification,available,working_hours,availability_note,latitude,longitude,location_accuracy_meters,location_source,mpesa_number,emola_number,bank_name,bank_account,bank_nib,balance_amount,public_contact_enabled").eq("id", user.id).maybeSingle(),
   ]);
   if (profile.error) return Response.json({ error: "Não foi possível carregar a conta." }, { status: 500 });
   const portfolio = await db.from("provider_portfolio").select("id,file_name,caption,storage_path,created_at").eq("provider_id", user.id).order("created_at", { ascending: false });
