@@ -20,18 +20,19 @@ export default function ProviderPage(){
       if(session?.user.id===id)return;
       const key="djoba:view:"+id;
       try{if(Date.now()-Number(sessionStorage.getItem(key))<1800000)return;sessionStorage.setItem(key,String(Date.now()))}catch{}
-      const response=await fetch("/api/providers/"+id+"/view",{method:"POST",headers:session?{Authorization:"Bearer "+session.access_token}:{}});
+      let visitor="";try{visitor=localStorage.getItem("dj-audience")||crypto.randomUUID();localStorage.setItem("dj-audience",visitor)}catch{}
+      const response=await fetch("/api/providers/"+id+"/view",{method:"POST",headers:session?{Authorization:"Bearer "+session.access_token}:{"x-visitor":visitor}});
       if(!response.ok)sessionStorage.removeItem(key);
     }).catch(()=>{});
   },[p?.id]);
   if(error)return <main className="provider-detail-page"><a href="/" className="detail-back">← Voltar</a><section className="detail-empty">{error}</section></main>;
   if(!p)return <main className="provider-detail-page"><section className="detail-empty">A carregar perfil…</section></main>;
-  return <main className="provider-detail-page"><div className="detail-shell"><div className="detail-cover"><img src={cover} alt={`Trabalho de ${p.category}`} /><a href="/" className="detail-back">←</a><button className="detail-share" onClick={()=>navigator.share?.({title:profile?.full_name,url:location.href})}>↗</button><span>{portfolio.length?`1/${portfolio.length}`:"Perfil profissional"}</span></div><section className="detail-heading"><div className="detail-avatar"><img src={profile?.photo_url||"/avatar.svg"} alt="" /></div><div><h1>{profile?.full_name}</h1><p>{p.category} · {p.is_company?"Empresa aprovada":"Perfil verificado"}</p><button type="button" className="detail-rating" onClick={()=>setTab(2)}><b>{stars(reviewAverage)}</b> <strong>{reviewAverage?reviewAverage.toFixed(1):"Novo"}</strong> <span>({p.review_count||reviews.length||0} avaliações)</span></button></div></section>
+  return <main className="provider-detail-page" data-contact={p.id} data-name={profile?.full_name}><div className="detail-shell"><div className="detail-cover"><img src={cover} alt={`Trabalho de ${p.category}`} /><a href="/" className="detail-back">←</a><button className="detail-share" onClick={()=>navigator.share?.({title:profile?.full_name,url:location.href})}>↗</button><span>{portfolio.length?`1/${portfolio.length}`:"Perfil profissional"}</span></div><section className="detail-heading"><div className="detail-avatar"><img src={profile?.photo_url||"/avatar.svg"} alt="" /></div><div><h1>{profile?.full_name}</h1><p>{p.category} · {p.is_company?"Empresa aprovada":"Perfil verificado"}</p><button type="button" className="detail-rating" onClick={()=>setTab(2)}><b>{stars(reviewAverage)}</b> <strong>{reviewAverage?reviewAverage.toFixed(1):"Novo"}</strong> <span>({p.review_count||reviews.length||0} avaliações)</span></button>{data.metrics&&<p className="dj-metrics">{data.metrics.visitors} visitantes este mês{data.metrics.total>0&&<> · Contacto {data.metrics.rating}/5 ★ ({data.metrics.total})</>}</p>}</div></section>
  <div className="dj-profile">
  <section className="dj-info"><small>LOCALIZAÇÃO</small><h2>{[p.district,p.province].filter(Boolean).join(", ")||"Zona por confirmar"}</h2>
  <p><b>{p.available?"Disponível para pedidos":"Indisponível de momento"}</b> · {p.working_hours||"Horário a combinar"}</p>{p.availability_note&&<p>{p.availability_note}</p>}</section>
  <div className="dj-tabs" role="group" aria-label="Informação do profissional">
- {["Perfil","Serviços","Reviews"].map((title,i)=><button type="button" key={title} aria-pressed={tab===i} onClick={()=>setTab(i)}>{title}</button>)}
+ {["Perfil","Serviços","Avaliações"].map((title,i)=><button type="button" key={title} aria-pressed={tab===i} onClick={()=>setTab(i)}>{title}</button>)}
  </div>
  <section hidden={tab!==0} className="dj-info"><h2>{p.is_company?"Sobre a empresa":"Sobre o profissional"}</h2><p>{p.bio||p.category}</p>
  <dl>{[["Experiência",p.years_experience?p.years_experience+" ano"+(p.years_experience===1?"":"s"):"Não indicada"],["Certificados",p.certificate_count?p.certificate_count+" enviados":"Sem certificados"],["Serviços concluídos",p.completed_services||0],["Preço inicial",Number(p.starting_price)>0?Number(p.starting_price).toLocaleString("pt-MZ")+" MT":"A combinar"]].map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></section>

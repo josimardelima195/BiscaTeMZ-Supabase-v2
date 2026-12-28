@@ -61,7 +61,7 @@ export async function PATCH(request: Request) {
 
   const providerKeys = ["category", "bio", "services_offered", "province", "district", "starting_price", "years_experience", "working_hours", "availability_note", "available", "public_contact_enabled", "mpesa_number", "emola_number", "bank_name", "bank_account", "bank_nib"];
   const providerUpdate: Record<string, unknown> = {};
-  for (const key of providerKeys) if (body[key] !== undefined && body[key] !== "") providerUpdate[key] = ["starting_price", "years_experience"].includes(key) ? Number(body[key]) : key === "available" || key === "public_contact_enabled" ? body[key] === "true" : String(body[key]).trim();
+  for (const key of providerKeys) if (body[key] !== undefined && body[key] != null && body[key] !== "") providerUpdate[key] = ["starting_price", "years_experience"].includes(key) ? Number(body[key]) : key === "available" || key === "public_contact_enabled" ? String(body[key]) === "true" : String(body[key]).trim();
   const hasLocationInput=body.latitude!==undefined||body.longitude!==undefined||body.location_accuracy_meters!==undefined;
   const addressChanged=body.province!==undefined||body.district!==undefined;
   if(hasLocationInput){

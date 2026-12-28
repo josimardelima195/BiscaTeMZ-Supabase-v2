@@ -54,7 +54,7 @@ async function submit(){if(!check())return;if(!photo||!docs.bi_front||!docs.bi_b
  {input("password","Palavra-passe","8 ou mais caracteres, letras e números","password")}
  <div className="mz-pair"><label>Província<select id="reg-province" value={data.province} onChange={e=>set("province",e.target.value)}><option value="">Escolha</option>{provinces.map(v=><option key={v}>{v}</option>)}</select></label>
  {input("district","Distrito ou bairro","Ex. Matola")}</div>
- <p className="mz-trial"><b>30 dias grátis.</b> Depois, {company?"99 MT":"99 ou 149 MT conforme a profissão"} a cada 30 dias para continuar a receber pedidos. Avisamos 3 dias antes.</p>
+ <p className="mz-trial"><b>30 dias grátis.</b> Depois, {company?"a partir de 249 MT":"99 ou 149 MT conforme a profissão"} a cada 30 dias para continuar a receber pedidos. Avisamos 3 dias antes.</p>
  </>:step===2?<>
  <label>{company?"Sector de actividade":"Profissão"}<select id="reg-category" value={data.category} onChange={e=>set("category",e.target.value)}>
  <option value="">{company?"Escolha o sector":"Escolha a profissão"}</option>

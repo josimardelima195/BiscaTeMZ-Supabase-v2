@@ -1,0 +1,24 @@
+.account-page .my-sections{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:5px;background:#e4f2ec;padding:5px;border-radius:18px;margin:12px 0}
+.account-page .my-sections a{display:grid;place-items:center;min-height:44px;font-size:14px;text-decoration:none;color:#32594d;font-weight:650;border-radius:13px}
+.account-page .my-sections a[aria-current]{background:#076b50;color:white;box-shadow:0 2px 5px #134c3922}
+.account-form .availability-toggle{display:flex!important;align-items:center;gap:10px}
+.account-form .availability-toggle input[type=checkbox]{width:20px!important;min-height:20px;height:20px;accent-color:#067453;flex:none}
+dialog.contact-return{width:min(90vw,380px);padding:26px;border:0;border-radius:24px;color:#12382e;text-align:center;margin:auto}
+.contact-return::backdrop{background:#062f26a6}
+.contact-return h2{font-size:22px;overflow-wrap:anywhere}
+.contact-return button:not(.primary){border:none;background:none;color:#476459;min-height:44px;padding:6px;cursor:pointer}
+.contact-return .dismiss{position:absolute;top:4px;right:8px;font-size:26px;width:44px}
+.contact-return .contact-stars button{font-size:clamp(25px,8vw,34px)}
+.contact-return a{display:block;color:#006747;font-weight:700;padding:12px 0}
+.detail-heading .dj-metrics{font-size:13px;color:#086c50}
+@media(max-width:650px){
+.account-page .my-sections{grid-template-columns:repeat(3,minmax(0,1fr))}
+.account-page .my-sections a{font-size:clamp(11px,3.35vw,14px)}
+.account-page .account-shell{padding:14px 14px 110px;gap:10px}
+.account-page .account-heading{padding:14px;gap:12px;border-radius:20px}
+.account-page .account-heading h1{font-size:22px;overflow-wrap:anywhere}
+.account-page .account-avatar{width:54px;height:54px;flex:none}
+.account-page .account-heading span{font-size:13px}
+.account-page .account-shell .form-card{padding:17px;border-radius:20px}
+.account-page .account-actions a{display:none}
+}

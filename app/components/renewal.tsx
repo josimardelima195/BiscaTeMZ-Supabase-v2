@@ -48,15 +48,15 @@ export default function Renewal(){
  const days=Math.ceil((Date.parse(expiry)-now)/86400000);
  const key=sub.provider_id+expiry+days;
  const pending=plan.pending;
- const urgent=days<=3&&!pending;
+ const urgent=days<=0||days<=3&&sub.status!=="trial"&&!pending;
  const account=path==="/conta";
  if(account&&!urgent)return null;
  if(!urgent&&path!=="/")return null;
  const link=account?"#assinatura":"/conta#assinatura";
  if(urgent&&hidden!==key)return <aside className="dj-reminder" role="alert">
  <button aria-label="Fechar aviso" onClick={()=>setHidden(key)}>×</button>
- <b>{days>0?(days===1?"Falta 1 dia":"Faltam "+days+" dias")+" para renovar":"A mensalidade venceu"}</b>
- <p>{sub.status==="trial"&&days>0?"O seu período gratuito está a terminar. ":""}Renove para manter o perfil visível e receber pedidos.</p>
- <a href={link} onClick={()=>setHidden(key)}>Ver mensalidade e renovar →</a></aside>;
+ <b>{pending?"Comprovativo em análise":days>0?(days===1?"Falta 1 dia":"Faltam "+days+" dias")+" para renovar":"A mensalidade venceu"}</b>
+ <p>{pending?"A administração ainda não confirmou o pagamento. Não pague novamente.":"Renove para manter o perfil visível e receber pedidos."}</p>
+ <a href={link} onClick={()=>setHidden(key)}>Ver mensalidade →</a></aside>;
  return account?null:<a className="dj-float" href={link}>{pending?"Ver comprovativo":"Mensalidade"} ↗</a>
 }

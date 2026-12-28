@@ -1,4 +1,4 @@
-import { adminSupabase } from "@/lib/supabase-server";
+import { adminSupabase,currentUser } from "@/lib/supabase-server";
 
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -17,8 +17,21 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   const clients = clientIds.length ? await db.from("profiles").select("id,full_name,photo_url").in("id", clientIds) : { data: [] as any[] };
   const clientMap = new Map((clients.data ?? []).map((c:any) => [c.id, c]));
   return Response.json({
+    metrics:(await db.rpc("djoba_metrics",{target:id})).data,
     provider: { ...publicProvider, profile: profileResult.data ? { ...profileResult.data, phone: contactEnabled ? profileResult.data.phone : null } : null },
     portfolio: (portfolioResult.data ?? []).map(item => ({ ...item, url: db.storage.from("provider-portfolio").getPublicUrl(item.storage_path).data.publicUrl })),
     reviews: reviews.map((r:any) => ({ ...r, client: clientMap.get(r.client_id) ?? null })),
   });
+}
+
+export async function POST(request:Request,{params}:{params:Promise<{id:string}>}){
+ const {id}=await params,user=await currentUser(request)
+ if(!user||user.id===id)return Response.json({error:"Entre com uma conta de cliente para avaliar."},{status:403})
+ const {rating}=await request.json().catch(()=>({}))
+ if(!Number.isInteger(rating)||rating<1||rating>5)return Response.json({error:"Escolha entre 1 e 5 estrelas."},{status:400})
+ const db=adminSupabase()
+ const {data}=await db.from("provider_profiles").select("id").eq("id",id).eq("verification","approved").eq("subscription_public",true).is("deactivated_at",null).maybeSingle()
+ if(!data)return Response.json({error:"Perfil indisponível."},{status:404})
+ const {error}=await db.from("contact_feedback").upsert({provider_id:id,client_id:user.id,rating},{onConflict:"provider_id,client_id"})
+ return error?Response.json({error:"Não foi possível guardar. Tente novamente."},{status:500}):Response.json({ok:true})
 }
