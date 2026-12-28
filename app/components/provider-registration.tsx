@@ -7,7 +7,7 @@ const groups=[
  ["Cuidados e alimentação",categories.slice(10,14)],["Imagem e tecnologia",categories.slice(14,17)],
  ["Ensino e saúde",categories.slice(17,22)],["Serviços especializados",categories.slice(22)]
 ] as const;
-export default function ProviderRegistration({close,initialCompany}:{close:()=>void;initialCompany:boolean}){
+export default function ProviderRegistration({close,initialCompany,client}:{client:()=>void;close:()=>void;initialCompany:boolean}){
  const [done,setDone]=useState(false);
 const [attempted,setAttempted]=useState(false);const [step,setStep]=useState(1),[busy,setBusy]=useState(false),[geoBusy,setGeoBusy]=useState(false),[uploadStage,setUploadStage]=useState(""),[msg,setMsg]=useState(""),[data,setData]=useState({kind:initialCompany?"company":"person",name:"",phone:"",email:"",password:"",province:"",district:"",category:"",bio:"",services_offered:"",working_hours:"",availability_note:"",available:"true",price:"",experience:"",latitude:"",longitude:"",location_accuracy_meters:""}),[photo,setPhoto]=useState<File|null>(null),[docs,setDocs]=useState<Record<string,File>>({});const set=(key:string,value:string)=>setData(current=>({...current,[key]:value,...(key==="district"&&/muhala/i.test(value)?{province:"Nampula"}:{})}));const useLocation=async()=>{setGeoBusy(true);try{const p=await getPreciseLocation({maxAccuracyMeters:150,timeoutMs:10000});set("latitude",String(p.latitude));set("longitude",String(p.longitude));set("location_accuracy_meters",String(p.accuracy));setMsg("");}catch(e){set("latitude","");set("longitude","");set("location_accuracy_meters","");setMsg(e instanceof Error?e.message:"Não foi possível obter uma posição GPS precisa. Pode continuar e indicar a sua zona.");}finally{setGeoBusy(false)}};const errors=registrationErrors(data,true);
 
@@ -47,7 +47,8 @@ async function submit(){if(!check())return;if(!photo||!docs.bi_front||!docs.bi_b
  {!done&&<div className="mz-track">{["Dados","Serviços","Documentos"].map((v,i)=><span key={v} className={step>i?"reached":""} aria-current={step===i+1?"step":undefined}>{v}</span>)}</div>}</div>
  <div className="mz-fields" key={step+String(done)}>
  {done?<p>{msg}</p>:step===1?<>
- <div className="mz-switch">{["person","company"].map((kind,i)=><button type="button" key={kind} aria-pressed={kind===data.kind} onClick={()=>{if(kind!==data.kind){setData(prev=>({...prev,kind,category:"",name:""}));setDocs({});setPhoto(null);setAttempted(false)}}}>{i?"Empresa":"Profissional"}</button>)}</div>
+ <div className="mz-switch">{["person","company"].map((kind,i)=><button type="button" key={kind} aria-pressed={kind===data.kind} onClick={()=>{if(kind!==data.kind){setData(prev=>({...prev,kind,category:"",name:""}));setDocs({});setPhoto(null);setAttempted(false)}}}>{i?"Empresa":"Prestador"}</button>)}</div>
+ <button type="button" style={{background:"none",border:0,color:"#076b50",fontWeight:700,minHeight:40}} onClick={client}>Quero cadastrar-me como cliente</button>
  {input("name",company?"Nome da empresa":"Nome completo",company?"Ex. Horizonte Eventos, Lda":"Nome e apelido")}
  {input("phone","Contacto público","9 dígitos, sem +258","tel")}
  {input("email","E-mail","nome@exemplo.com","email")}
