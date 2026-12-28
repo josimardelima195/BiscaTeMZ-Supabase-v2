@@ -48,15 +48,19 @@ export default function Renewal(){
  const days=Math.ceil((Date.parse(expiry)-now)/86400000);
  const key=sub.provider_id+expiry+days;
  const pending=plan.pending;
- const urgent=days<=0||days<=3&&sub.status!=="trial"&&!pending;
+ const trial=sub.status==="trial"
+ const urgent=days<=0||days<=3&&!pending
+ const due=days<=0&&!pending
+ const remaining=days===1?"1 dia":days+" dias"
+ const date=new Date(expiry).toLocaleDateString("pt-MZ",{day:"numeric",month:"long",timeZone:"Africa/Maputo"})
  const account=path==="/conta";
  if(account&&!urgent)return null;
  if(!urgent&&path!=="/")return null;
  const link=account?"#assinatura":"/conta#assinatura";
- if(urgent&&hidden!==key)return <aside className="dj-reminder" role="alert">
+ if(urgent&&hidden!==key)return <aside className={"dj-reminder"+(due?" payment-due":"")} role="alert">
  <button aria-label="Fechar aviso" onClick={()=>setHidden(key)}>×</button>
- <b>{pending?"Comprovativo em análise":days>0?(days===1?"Falta 1 dia":"Faltam "+days+" dias")+" para renovar":"A mensalidade venceu"}</b>
- <p>{pending?"A administração ainda não confirmou o pagamento. Não pague novamente.":"Renove para manter o perfil visível e receber pedidos."}</p>
+ <b>{pending?"Comprovativo em análise":due?"Mensalidade vencida":(trial?"Primeira mensalidade":"Renovação")+" em "+remaining}</b>
+ <p>{pending?"A administração ainda não confirmou o pagamento. Não pague novamente.":due?"A mensalidade venceu a "+date+". Consulte os dados de pagamento e envie o comprovativo.":trial?"Os 30 dias grátis terminam a "+date+". Só precisa de pagar a partir dessa data.":"Renove até "+date+" para continuar a receber pedidos."}</p>
  <a href={link} onClick={()=>setHidden(key)}>Ver mensalidade →</a></aside>;
- return account?null:<a className="dj-float" href={link}>{pending?"Ver comprovativo":"Mensalidade"} ↗</a>
+ return account?null:<a className={"dj-float"+(due?" payment-due":"")} href={link}>{pending?"Ver comprovativo":due?"Mensalidade vencida":trial?"Grátis · "+remaining+(days===1?" restante":" restantes"):"Mensalidade"} ↗</a>
 }

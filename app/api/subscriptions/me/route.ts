@@ -3,8 +3,12 @@ import { adminSupabase,currentUser } from "@/lib/supabase-server";
 export async function GET(request:Request){
  const user=await currentUser(request);if(!user)return Response.json({error:"Entre na sua conta."},{status:401});
  const db=adminSupabase();
- const {data:profile}=await db.from("provider_profiles").select("category,is_company").eq("id",user.id).maybeSingle();
- if(!profile)return Response.json({subscription:null});
+ const [professional,account]=await Promise.all([
+  db.from("provider_profiles").select("category,is_company").eq("id",user.id).is("deactivated_at",null).maybeSingle(),
+  db.from("profiles").select("role").eq("id",user.id).maybeSingle()
+ ])
+ const profile=professional.data
+ if(!profile||account.data?.role!=="provider")return Response.json({subscription:null});
  if(new URL(request.url).searchParams.has("summary")){
    const [sub,proof]=await Promise.all([
      db.from("provider_subscriptions").select("provider_id,status,trial_ends_at,current_period_end,admin_suspended").eq("provider_id",user.id).maybeSingle(),

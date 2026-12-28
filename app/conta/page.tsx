@@ -33,12 +33,12 @@ function SubscriptionPanel(){
  return <section id="plan-panel" className="form-card subscription-panel"><div className="dj-plan">
  <small>DJOBA MZ  /  {data.category}</small><h2>Mensalidade</h2>
  <strong>{money(price)} MT <small>/ 30 dias</small></strong>
- <p>{sub.status==="trial"?"Primeiro mês grátis":sub.status==="active"?"Plano activo":sub.status==="past_due"?"Em tolerância":"Perfil suspenso"} · {date(expiry)}</p>
- {days>0&&["active","trial"].includes(sub.status)&&<><progress max={30} value={Math.max(0,30-days)}/><b>{days===1?"Falta 1 dia":"Faltam "+days+" dias"} para renovar</b></>}
+ <p>{days===0&&!sub.admin_suspended?"Mensalidade vencida":sub.status==="trial"?"Primeiro mês grátis":sub.status==="active"?"Plano activo":sub.status==="past_due"?"Em tolerância":"Perfil suspenso"} · {date(expiry)}</p>
+ {days>0&&["active","trial"].includes(sub.status)&&<><progress max={30} value={Math.max(0,30-days)}/><b>{days===1?"Falta 1 dia":"Faltam "+days+" dias"} {sub.status==="trial"?"para a primeira mensalidade":"para renovar"}</b></>}
  {sub.status==="past_due"&&<b>Tolerância até {date(sub.grace_ends_at)}</b>}
  </div>
  <div className="dj-views">Visitas ao perfil este mês <b>{data.monthlyViews??"—"}</b></div>
- {pending?<div className="dj-info">Comprovativo em análise. Aguarde a confirmação antes de voltar a pagar.</div>:sub.admin_suspended?<p>Contacte a administração.</p>:Date.parse(sub.trial_ends_at)>Date.now()?<p>Não precisa de pagar agora. A primeira mensalidade será pedida a partir de {date(sub.trial_ends_at)}.</p>:!settings.mpesa_number&&!settings.emola_number&&!bank?<p>Pagamentos indisponíveis. Aguarde os dados oficiais da administração.</p>:<>
+ {pending?<div className="dj-info">Comprovativo em análise. Aguarde a confirmação antes de voltar a pagar.</div>:sub.admin_suspended?<p>Contacte a administração.</p>:Date.parse(sub.trial_ends_at)>Date.now()?<p>Os 30 dias grátis contam desde o cadastro. A primeira mensalidade vence a {date(sub.trial_ends_at)}.</p>:!settings.mpesa_number&&!settings.emola_number&&!bank?<p>Pagamentos indisponíveis. Aguarde os dados oficiais da administração.</p>:<>
  <h3>Escolha como pagar</h3><p className="dj-hint">Transfira {money(price)} MT para uma das contas abaixo. Depois, envie o comprovativo para confirmação manual.</p><div className="subscription-methods">
  {settings.mpesa_number&&<article><b>M-Pesa</b><strong>{settings.mpesa_number}</strong><small>{settings.mpesa_recipient}</small></article>}
  {settings.emola_number&&<article><b>e-Mola</b><strong>{settings.emola_number}</strong><small>{settings.emola_recipient}</small></article>}
