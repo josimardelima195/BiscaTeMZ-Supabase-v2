@@ -1,0 +1,47 @@
+body:has(.dj-login[open],.dj-install[open]){overflow:hidden}
+.dj-login,.dj-install{box-sizing:border-box;width:min(426px,calc(100% - 28px));max-height:calc(100dvh - 32px);margin:auto;padding:clamp(20px,5vw,30px);color:#103b31;background:white;border:0;border-radius:24px;box-shadow:0 30px 100px #031d1566;overscroll-behavior:contain}
+.dj-install::backdrop,.dj-login::backdrop{background:#06251fcc;backdrop-filter:blur(4px)}
+.dj-login form{display:grid;gap:15px}
+.login-brand{display:flex;align-items:center;gap:6px;font-size:21px;letter-spacing:-.8px;font-weight:900}
+.login-brand img{width:52px}
+.dj-login h2,.dj-install h2{margin:7px 0 0;line-height:1.12;font-size:clamp(23px,5vw,28px);letter-spacing:-.8px}
+.dj-login p,.dj-install p{color:#536e66;font:14px/1.5 Arial,sans-serif;margin:-9px 0 4px}
+.dj-login label{display:grid;gap:6px;font-size:14px;font-weight:700}
+.dj-login input{box-sizing:border-box;border:1px solid #cadaD4;padding:12px 13px;border-radius:12px;width:100%;min-width:0;font:16px Arial,sans-serif;background:#fbfdfc;color:#0e3029}
+.dj-login :is(button,input):focus-visible,.dj-install button:focus-visible{outline:3px solid #4cb599;outline-offset:2px}
+.dj-login button,.dj-install button,.job-tabs button,.job-author button{border:none;background:transparent;color:#08684c;font:700 14px/1.2 Arial,sans-serif;cursor:pointer;min-height:36px}
+.dj-login .login-close,.dj-install .install-x{display:grid;place-items:center;background:#f0f6f3;position:absolute;right:15px;top:15px;font-size:24px;border-radius:50%;width:36px;height:36px}
+.login-password{position:relative;display:block}
+.login-password button{position:absolute;right:6px;top:50%;transform:translateY(-50%);font-size:12px}
+.login-password input{padding-right:81px}
+.dj-login .login-reset{justify-self:end;margin:-9px 0 -6px;padding:0;font-size:13px}
+.dj-login .login-submit,.dj-install .install-yes{background:#066b50;color:white;min-height:46px;border-radius:12px;font-size:16px;padding:10px 15px}
+.dj-login small,.dj-login [role=status]{font-size:13px;line-height:1.45}
+.dj-login .error{color:#a62030}
+.dj-login button:disabled{opacity:.6}
+.login-options{display:grid;gap:11px;text-align:center;margin-top:4px;padding-top:16px;border-top:1px solid #deebe6;font-size:14px}
+.login-options>div,.dj-install>div{display:flex;gap:6px}
+.login-options button,.dj-install>div button{flex:1;padding:6px 3px;min-height:42px;border-radius:11px;background:#ebf7f2;font-size:clamp(12px,3vw,14px)}
+.login-options button:hover,.job-author button:hover{background:#d8f0e6}
+.dj-install{text-align:center;width:min(380px,calc(100% - 28px))}
+.dj-install>img{width:96px;margin:8px auto}
+.dj-install p{margin:12px auto 21px}
+.dj-install>div .install-yes{background:#066b50}
+.dj-install>.install-yes{width:100%}
+.dj-splash{position:fixed;inset:0;z-index:2000;display:flex;flex-direction:column;gap:16px;align-items:center;justify-content:center;background:#eef9f3;color:#06372b;font:bold 36px/1 Arial,sans-serif;letter-spacing:-1.6px}
+.dj-splash img{width:min(45vw,205px)}
+.job-menu .job-install{border-top:1px solid #deebe6;border-radius:0 0 10px 10px;color:#4936b1}
+.job-tabs{display:flex;gap:6px;margin:16px 0}
+.job-tabs button,.job-author button{border-radius:10px;padding:9px 12px;font-size:13px;background:#edf6f1}
+.job-tabs button[aria-pressed=true]{color:#fff;background:#103f35}
+.quick-jobs-section .quick-job-card{min-width:0;display:flex;flex-direction:column;overflow-wrap:anywhere}
+.quick-job-card .quick-job-top{gap:6px;flex-wrap:wrap}
+.quick-job-card .quick-job-top time{font-size:12px}
+.quick-job-card .quick-job-meta{margin:12px 0 auto;font-size:13px}
+.quick-job-card .quick-job-bottom{align-items:center}
+.quick-job-card .quick-job-bottom small{font-size:12px}
+.quick-jobs-section .quick-job-card>p{display:block;overflow:auto;max-height:9em;white-space:pre-line}
+.job-author{display:flex;align-items:center;justify-content:space-between;font-size:13px;gap:6px;margin-top:12px;color:#436256}
+.job-author button{flex-shrink:0}
+.quick-job-card [role=status]{font-size:13px;color:#066b50;margin-top:10px}
+@media(max-width:365px){.job-tabs button,.job-author button{font-size:12px;padding:8px}.dj-login form{gap:12px}}

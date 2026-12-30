@@ -7,10 +7,10 @@
 .dj-home .category-tile b,.service-card .service-category-title{overflow-wrap:anywhere;white-space:normal}
 .floating-actions{position:fixed;bottom:calc(91px + env(safe-area-inset-bottom));right:max(14px,3vw);display:flex;gap:9px;align-items:center;z-index:39}
 .floating-actions button{font:700 14px Arial,sans-serif;border:1px solid #d1e6df;color:#0b5e48;background:white;min-height:46px;padding:0 15px;cursor:pointer;border-radius:24px}
-.floating-actions .launch-fab,.floating-actions .sos-fab{box-shadow:0 4px 18px #0c37252e;position:relative;display:flex;align-items:center;justify-content:center;gap:5px}
+.floating-actions .launch-fab{box-shadow:0 4px 18px #0c37252e;position:relative;display:flex;align-items:center;justify-content:center;gap:5px}
 .floating-actions .launch-fab{background:#066b50;color:white;border-color:#ffffff85}
 .launch-fab span{font-size:21px;line-height:1}
-.floating-actions .sos-fab{background:#fff6f6;color:#ae2034;border-color:#efbcc2;padding:0;width:48px;height:48px;font-size:12px}
+
 .job-menu{position:absolute;bottom:58px;right:0;background:white;border:1px solid #e0eee7;border-radius:18px;box-shadow:0 8px 38px #07271e33;padding:7px;width:211px;display:grid;gap:5px}
 .job-menu button{border:none;text-align:left;border-radius:12px}
 .job-menu button:first-child,.job-menu button:hover{background:#e6f7ee}
@@ -50,7 +50,7 @@ body:has(.job-dialog){overflow:hidden}
  .dj-home .category-chips{grid-template-columns:repeat(2,minmax(0,1fr))!important}
  .floating-actions{right:12px;bottom:calc(84px + env(safe-area-inset-bottom))}
  .floating-actions button{font-size:13px;min-height:43px}
- .floating-actions .sos-fab{width:44px;height:44px;font-size:12px}
+
  .job-dialog.modal{padding:0}
  .job-dialog .quick-job-form{border-radius:0;min-height:100dvh;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start}
  .dj-home .site-footer{padding-bottom:calc(153px + env(safe-area-inset-bottom))}
