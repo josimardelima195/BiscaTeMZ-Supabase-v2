@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { browserSupabase } from "@/lib/supabase";
+import { prepareWorkPhoto } from "@/lib/registration-files";
 import { wordCount } from "@/lib/registration";
 import { getPreciseLocation } from "@/lib/location";
 
@@ -95,6 +96,33 @@ export default function AccountPage() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [portfolio, setPortfolio] = useState<any[]>([]);
   const [portfolioFile, setPortfolioFile] = useState<File | null>(null);
+  const [portfolioPreview,setPortfolioPreview]=useState("")
+  const [sendingPhoto,setSendingPhoto]=useState(false)
+  useEffect(()=>{
+    if(!portfolioFile){setPortfolioPreview("");return}
+    const url=URL.createObjectURL(portfolioFile)
+    setPortfolioPreview(url)
+    return ()=>URL.revokeObjectURL(url)
+  },[portfolioFile])
+  async function addWork(){
+    if(!portfolioFile||sendingPhoto)return
+    setSendingPhoto(true)
+    setMessage("")
+    try{
+      const fd=new FormData()
+      fd.set("photo",await prepareWorkPhoto(portfolioFile))
+      fd.set("caption",portfolioCaption)
+      const r=await authFetch("/api/account/portfolio",{method:"POST",body:fd})
+      const j=await r.json().catch(()=>null)
+      if(!r.ok||!j?.item)throw Error(j?.error||"Não foi possível adicionar a foto.")
+      setPortfolio(current=>[j.item,...current])
+      setPortfolioFile(null)
+      setPortfolioCaption("")
+      setMessage("Foto adicionada ao portfólio.")
+    }catch(error){
+      setMessage(error instanceof Error?error.message:"Não foi possível adicionar a foto.")
+    }finally{setSendingPhoto(false)}
+  }
   const [portfolioCaption, setPortfolioCaption] = useState("");
   const [provider, setProvider] = useState<Provider | null>(null);
   const [form, setForm] = useState<Record<string, string>>({});
@@ -134,7 +162,7 @@ export default function AccountPage() {
   return <main className="account-page"><header className="account-top"><a className="brand" href="/"><img className="dj-symbol" src="/djobaja.webp" alt=""/>DjobaJá</a><div className="account-actions"><a href="/">Voltar ao início</a><button type="button" className="logout-button" onClick={()=>void logout()}>Sair da conta</button></div></header><section className="account-shell"><div className="account-heading"><div className="account-avatar">{profile.photo_url ? <img src={profile.photo_url} alt="Foto de perfil" /> : <span>{profile.full_name?.charAt(0).toUpperCase()}</span>}</div><div><p className="eyebrow">A MINHA CONTA</p><h1>{profile.full_name}</h1><span>{isProvider ? provider?.is_company?"Empresa":"Prestador" : "Conta de cliente"} · sessão ativa</span></div></div><nav className="my-sections" aria-label="A minha conta">{tabs.map(([id,title])=><a key={id} aria-current={active===id||active==="receber"&&id==="saldo"?"page":undefined} href={id==="saldo"?"/saldo":"#"+id}>{title}</a>)}</nav>
   {active==="assinatura"&&<SubscriptionPanel/>}
   {active==="saldo"&&<a href="/saldo">Consultar saldo</a>}
-  {active==="portfolio"&&<section className="form-card"><div className="portfolio-box"><p className="eyebrow">PORTFÓLIO DE TRABALHOS</p><h3>Mostre trabalhos reais aos clientes</h3><p className="privacy-note">Use apenas fotografias suas ou autorizadas. Não são usadas imagens aleatórias da internet.</p><label className="upload">Foto do trabalho<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setPortfolioFile(e.target.files?.[0] ?? null)} /></label><input className="portfolio-caption" placeholder="Legenda opcional, por exemplo: instalação elétrica" value={portfolioCaption} onChange={e=>setPortfolioCaption(e.target.value)} /><button type="button" className="location-consent" onClick={async()=>{if(!portfolioFile)return;const fd=new FormData();fd.set("photo",portfolioFile);fd.set("caption",portfolioCaption);const r=await authFetch("/api/account/portfolio",{method:"POST",body:fd});const j=await r.json();setMessage(r.ok?"Foto adicionada ao portfólio.":j.error??"Não foi possível adicionar a foto.");if(r.ok){setPortfolio(current=>[j.item,...current]);setPortfolioFile(null);setPortfolioCaption("")}}}>Adicionar foto</button><div className="portfolio-grid">{portfolio.map(item=><figure key={item.id}><img src={item.url} alt={item.caption || "Trabalho do prestador"}/><figcaption>{item.caption || "Trabalho realizado"}<button type="button" onClick={async()=>{const r=await authFetch("/api/account/portfolio",{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:item.id})});if(r.ok)setPortfolio(current=>current.filter(x=>x.id!==item.id));}}>×</button></figcaption></figure>)}</div></div>{message&&<p role="status">{message}</p>}</section>}
+  {active==="portfolio"&&<section className="form-card"><div className="portfolio-box"><p className="eyebrow">PORTFÓLIO DE TRABALHOS</p><h3>Mostre trabalhos reais aos clientes</h3><p className="privacy-note">Use apenas fotografias suas ou autorizadas. Prefira a horizontal (16:9). Fotos verticais são ajustadas sem cortes. A mais recente será a capa.</p><label className="upload">Foto do trabalho<input type="file" accept="image/jpeg,image/png,image/webp" disabled={sendingPhoto} onChange={e=>{setPortfolioFile(e.target.files?.[0] ?? null);e.target.value="";setMessage("")}} /></label>{portfolioPreview&&<img className="portfolio-preview" src={portfolioPreview} alt="Pré-visualização da foto do trabalho"/>}<input className="portfolio-caption" disabled={sendingPhoto} placeholder="Legenda opcional, por exemplo: instalação elétrica" value={portfolioCaption} onChange={e=>setPortfolioCaption(e.target.value)} /><button type="button" className="location-consent" disabled={!portfolioFile||sendingPhoto} onClick={addWork}>{sendingPhoto?"A enviar…":"Adicionar foto"}</button><div className="portfolio-grid">{portfolio.map(item=><figure key={item.id}><img src={item.url} alt={item.caption || "Trabalho do prestador"}/><figcaption>{item.caption || "Trabalho realizado"}<button type="button" onClick={async()=>{const r=await authFetch("/api/account/portfolio",{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:item.id})});if(r.ok)setPortfolio(current=>current.filter(x=>x.id!==item.id));}}>×</button></figcaption></figure>)}</div></div>{message&&<p role="status">{message}</p>}</section>}
   {["perfil","trabalho","receber"].includes(active)&&<form key={active} onSubmit={save} className="account-form">
   {active==="receber"&&<><a href="/saldo">← Voltar ao saldo</a><div className="payout-fields"><p className="eyebrow">RECEBIMENTOS DO PRESTADOR</p><p className="privacy-note">Estes dados ficam protegidos e só são usados pela administração para processar o pagamento do serviço.</p><label>M-Pesa<input inputMode="numeric" placeholder="Número M-Pesa" value={form.mpesa_number ?? ""} onChange={e => update("mpesa_number", e.target.value)} /></label><label>e-Mola<input inputMode="numeric" placeholder="Número e-Mola" value={form.emola_number ?? ""} onChange={e => update("emola_number", e.target.value)} /></label><label>Banco<input placeholder="Nome do banco" value={form.bank_name ?? ""} onChange={e => update("bank_name", e.target.value)} /></label><label>Conta bancária<input placeholder="Número da conta" value={form.bank_account ?? ""} onChange={e => update("bank_account", e.target.value)} /></label><label>NIB<input placeholder="NIB" value={form.bank_nib ?? ""} onChange={e => update("bank_nib", e.target.value)} /></label></div></>}
   {active==="perfil"&&<div className="form-card"><p className="eyebrow">DADOS PESSOAIS</p><h2>Dados de contacto</h2><label>{provider?.is_company?"Nome da empresa":"Nome completo"}<input value={form.full_name ?? ""} minLength={3} required onChange={e => update("full_name", e.target.value)} /></label><label>Contacto<input value={String(form.phone ?? "").replace(/^\+?258/,"")} inputMode="numeric" pattern="[0-9]{9}" maxLength={9} onChange={e => update("phone", e.target.value)} placeholder="9 dígitos" /></label><label>Zona/cidade<input value={form.city ?? ""} onChange={e => update("city", e.target.value)} placeholder="Ex.: Matola" /></label><label className="upload">Mudar foto de perfil<input type="file" accept="image/jpeg,image/png,image/webp" capture="user" onChange={e => setPhoto(e.target.files?.[0] ?? null)} />{photo && <small>{photo.name}</small>}</label></div>}

@@ -32,7 +32,16 @@ export function registrationErrors(d:Record<string,unknown>,provider=false){
  return errors;
 }
 
-export const categories=["Eletricista","Canalizador","Pedreiro","Pintor","Carpinteiro","Serralheiro","Técnico de frio","Mecânico","Motorista","Entregador","Cabeleireiro","Esteticista","Costureira","Cozinheiro","Fotógrafo","Designer","Programador","Professor","Explicador","Psicólogo","Enfermeiro","Médico","Consultor","Contabilista","Advogado","Jardineiro","Limpeza doméstica","Segurança","Outro"];
+export const professionGroups: [string,string[]][]=[
+ ["Construção e reparações",["Eletricista","Canalizador","Pedreiro","Pintor","Carpinteiro","Serralheiro","Técnico de frio","Mecânico"]],
+ ["Transportes",["Motorista","Entregador"]],
+ ["Beleza e moda",["Cabeleireiro","Trancista","Barbeiro","Manicure","Maquilhadora","Esteticista","Costureira"]],
+ ["Alimentação",["Boleira","Cozinheiro"]],
+ ["Imagem e tecnologia",["Fotógrafo","Designer","Programador"]],
+ ["Ensino e saúde",["Professor","Explicador","Psicólogo","Enfermeiro","Médico"]],
+ ["Serviços especializados",["Consultor","Contabilista","Advogado","Jardineiro","Limpeza doméstica","Segurança","Outro"]]
+]
+export const categories=professionGroups.flatMap(([,names])=>names)
 export const provinces=["Maputo Cidade","Maputo Província","Gaza","Inhambane","Sofala","Manica","Tete","Zambézia","Nampula","Cabo Delgado","Niassa"];
 
-export const sectors=["Segurança privada","Limpeza profissional","Marketing e publicidade","Decoração de eventos","Organização de eventos","Catering e pastelaria","Som e iluminação","Fotografia e vídeo","Construção e obras","Manutenção e reparações","Transportes e mudanças","Informática e tecnologia","Consultoria empresarial","Jardinagem e paisagismo","Desinfestação","Outros serviços"];
+export const sectors=["Segurança privada","Limpeza profissional","Marketing e publicidade","Decoração de eventos","Organização de eventos","Catering e pastelaria","Bolos e confeitaria","Salão de tranças","Cabeleireiro","Barbearia","Manicure","Maquilhagem","Som e iluminação","Fotografia e vídeo","Construção e obras","Manutenção e reparações","Transportes e mudanças","Informática e tecnologia","Consultoria empresarial","Jardinagem e paisagismo","Desinfestação","Outros serviços"];

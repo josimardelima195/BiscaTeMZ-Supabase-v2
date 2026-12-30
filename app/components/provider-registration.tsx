@@ -1,13 +1,9 @@
 "use client";
 import {prepareRegistration} from "@/lib/registration-files";
 import {useState,useEffect} from "react";
-import {categories,sectors,provinces,registrationErrors,wordCount} from "@/lib/registration";
+import {professionGroups as groups,sectors,provinces,registrationErrors,wordCount} from "@/lib/registration";
 import {getPreciseLocation} from "@/lib/location";
-const groups=[
- ["Construção e reparações",categories.slice(0,8)],["Transportes",categories.slice(8,10)],
- ["Cuidados e alimentação",categories.slice(10,14)],["Imagem e tecnologia",categories.slice(14,17)],
- ["Ensino e saúde",categories.slice(17,22)],["Serviços especializados",categories.slice(22)]
-] as const;
+
 export default function ProviderRegistration({close,initialCompany,client}:{client:()=>void;close:()=>void;initialCompany:boolean}){
  const [work,setWork]=useState<File[]>([])
  const [previews,show]=useState<string[]>([])
@@ -76,7 +72,7 @@ async function submit(){if(!check())return;if(!photo||!docs.bi_front||!docs.bi_b
  {upload(company?"licence":"certificate",company?"Alvará (opcional)":"Certificado (opcional)")}
  <section className="reg-work">
  <b>Trabalhos concluídos · opcional</b>
- <small>Até 5 fotos públicas. Escolha apenas trabalhos que pode mostrar. A primeira foto será a capa.</small>
+ <small>Até 5 fotos públicas. A primeira será a capa. Prefira fotos na horizontal (16:9). As verticais também cabem sem cortes.</small>
  <div>{previews.map((url,i)=><button key={url} type="button" aria-label={"Remover foto "+(i+1)} disabled={busy} onClick={()=>setWork(items=>items.filter((_,n)=>n!==i))}><img src={url} alt=""/><span>×</span></button>)}</div>
  {work.length<5&&<label className="mz-file"><span>+</span>Adicionar fotos ({work.length}/5)<input type="file" multiple disabled={busy} accept="image/jpeg,image/png,image/webp" onChange={e=>{
  const items=Array.from(e.target.files||[]);e.target.value=""
