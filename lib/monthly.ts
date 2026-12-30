@@ -1,7 +1,8 @@
 type Price={category:string;monthly_price:number}
 export function monthlyPrice(profile:{category:string;is_company:boolean},prices:Price[]){
- const clean=(s:string)=>s.trim().toLocaleLowerCase("pt")
- const price=prices.find(p=>clean(p.category)===clean(profile.category))
+ const clean=(s:string)=>s.trim().toLocaleLowerCase("pt").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/(psicolog|medic|enfermeir|advogad)a$/,"$1o").replace(/consultora$/,"consultor")
+ const category=clean(profile.category)
+ const price=prices.find(p=>clean(p.category)===category)??prices.find(p=>p.category===(profile.is_company?"Outros serviços":"Outro"))
  return price?Math.max(profile.is_company?249:0,Number(price.monthly_price)):null
 }
 export function destinations(s:any){

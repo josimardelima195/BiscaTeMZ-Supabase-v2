@@ -82,12 +82,12 @@ export default function Subscriptions(){
  <div className="dj-controls"><button onClick={()=>void openProof(p)}>Ver comprovativo ↗</button>
  {p.status==="pending"&&<>
  <button className="negative" disabled={busy} onClick={()=>{const reason=prompt("Motivo da rejeição");if(reason)void act({action:"reject",id:p.id,test:p.test,reason})}}>Rejeitar</button>
- <button className="positive" disabled={busy} onClick={()=>{if(confirm(p.test?"Confirmar o teste sem alterar a receita?":"Confirmou a entrada de "+money(p.amount)+" na conta do Djoba MZ?"))void act({action:"approve",id:p.id,test:p.test})}}>{p.test?"Confirmar teste":"Confirmar pagamento"}</button></>}</div></article>)}
+ <button className="positive" disabled={busy} onClick={()=>{if(confirm(p.test?"Confirmar o teste sem alterar a receita?":"Confirmou a entrada de "+money(p.amount)+" na conta do DjobaJá?"))void act({action:"approve",id:p.id,test:p.test})}}>{p.test?"Confirmar teste":"Confirmar pagamento"}</button></>}</div></article>)}
  </>}
  {section==="Contas"&&<><h2>Contas profissionais · {accounts.length}</h2>{accounts.map((s:any)=><article key={s.id} className="dj-row"><div><b>{s.profile?.full_name}</b><p>{s.provider.is_company?"Empresa":"Prestador"} · {s.provider.category} · {s.amount?money(s.amount):"Sem preço"}</p><p>{labels[s.status]} · Vencimento em {date(s.current_period_end||s.trial_ends_at)}</p></div>
  <button disabled={busy} onClick={()=>{if(confirm((s.admin_suspended?"Reactivar ":"Suspender ")+s.profile?.full_name+"?"))void act({action:s.admin_suspended?"reactivate":"suspend",provider_id:s.provider_id,reason:"Suspensão administrativa"})}}>{s.admin_suspended?"Reactivar":"Suspender"}</button></article>)}</>}
  {section==="Recebimento"&&<form className="dj-settings" onSubmit={e=>{e.preventDefault();void act({action:"settings",...Object.fromEntries(new FormData(e.currentTarget))})}}>
- <h2>Contas do Djoba MZ</h2>{fields.map(([key,label])=><label key={key}>{label}<input name={key} defaultValue={data.settings?.[key]||""}/></label>)}
+ <h2>Contas do DjobaJá</h2>{fields.map(([key,label])=><label key={key}>{label}<input name={key} defaultValue={data.settings?.[key]||""}/></label>)}
  <button className="positive" disabled={busy}>Guardar alterações</button></form>}
  </main>
 }

@@ -19,6 +19,11 @@ export function registrationErrors(d:Record<string,unknown>,provider=false){
  if(!provider)return errors;
  if(!/\p{L}/u.test(v("district"))||v("district").length<2||v("district").length>120)errors.district="Indique o distrito ou bairro.";
  if(!(company?sectors:categories).includes(v("category")))errors.category=company?"Escolha o sector.":"Seleccione a profissão.";
+ if(["Outro","Outros serviços"].includes(v("category"))){
+   const name=v("customCategory")
+   if(name.length<2||name.length>80||!/[\p{L}]/u.test(name)||/[<>\r\n]/.test(name)||/^(outro|outra|outros serviços)$/i.test(name))
+    errors.customCategory=company?"Escreva o serviço da empresa.":"Escreva a sua profissão."
+ }
  if(!provinces.includes(v("province")))errors.province="Seleccione a província.";
  if(!/^\d{1,8}(?:[.,]\d{1,2})?$/.test(v("price")))errors.price="Indique o preço inicial em MT ou 0 para combinar.";
  if(!/^\d{1,2}$/.test(v("experience")))errors.experience="Indique os anos completos de experiência, de 0 a 99.";

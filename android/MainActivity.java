@@ -10,7 +10,7 @@ import android.widget.Toast;
 public final class MainActivity extends Activity {
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
-        Intent open = new Intent(Intent.ACTION_VIEW, Uri.parse("https://djoba.vercel.app/"));
+        Intent open = new Intent(Intent.ACTION_VIEW, Uri.parse("https://djobaja.vercel.app/"));
         // Custom Tabs on supported browsers, normal browsing elsewhere.
         Bundle extras = new Bundle();
         extras.putString("android.support.customtabs.extra.SESSION", null);
@@ -19,7 +19,7 @@ public final class MainActivity extends Activity {
         try {
             startActivity(open);
         } catch (ActivityNotFoundException unavailable) {
-            Toast.makeText(this, "Instale um navegador para abrir o Djoba MZ.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "Instale um navegador para abrir o DjobaJá.", Toast.LENGTH_LONG).show();
         }
         finish();
     }

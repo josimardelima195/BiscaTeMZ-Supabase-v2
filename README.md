@@ -1,4 +1,6 @@
-# Djoba Já — plataforma de serviços em Moçambique
+# DjobaJá — plataforma de serviços em Moçambique
+
+[Visitar o DjobaJá](https://djobaja.vercel.app/)
 
 Aplicação Next.js para Vercel com uma única plataforma de dados: **Supabase** (Postgres + autenticação + armazenamento). Não usa Firebase nem Google Drive.
 

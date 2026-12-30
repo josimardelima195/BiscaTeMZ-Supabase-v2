@@ -52,7 +52,7 @@ export default function Admin(){
   });
  }
  if(!allowed)return <main className="mz-login"><form onSubmit={login}>
- <a href="/" className="mz-logo">Djoba MZ</a><small>ÁREA ADMINISTRATIVA</small>
+ <a href="/" className="mz-logo">DjobaJá</a><small>ÁREA ADMINISTRATIVA</small>
  <h1>{reset?"Recuperar acesso":"Entrar no painel"}</h1>
  <label>E-mail administrativo<input required type="email" autoComplete="username" value={email} onChange={e=>setEmail(e.target.value)}/></label>
  {!reset&&<label>Palavra-passe<input required type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)}/></label>}
@@ -65,7 +65,7 @@ export default function Admin(){
  const categories=scoped.filter(r=>r.verification==="approved").reduce<Record<string,number>>((acc,r)=>{acc[r.category]=(acc[r.category]||0)+1;return acc},{});
  const stats=dashboard?.summary;
  return <main className="mz-admin"><div className="mz-wrap">
- <div className="mz-top"><a className="mz-logo" href="/">Djoba MZ</a>
+ <div className="mz-top"><a className="mz-logo" href="/">DjobaJá</a>
  <button disabled={busy} onClick={()=>void run(load)}>{busy?"A actualizar…":"Actualizar"}</button>
  <button onClick={()=>void run(async()=>{await supabase.auth.signOut({scope:"local"});window.location.replace("/admin")})}>Sair</button></div>
  <div className="mz-hero"><small>ADMINISTRAÇÃO</small><h1>Visão geral</h1>
