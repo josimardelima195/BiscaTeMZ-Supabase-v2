@@ -15,9 +15,10 @@ export async function GET(request:Request){
    count("provider_subscriptions").eq("status","active").gt("current_period_end",new Date().toISOString()),
    count("provider_subscriptions").eq("status","trial").gt("trial_ends_at",new Date().toISOString()),
    count("provider_profiles").eq("verification","approved").eq("subscription_public",true).is("deactivated_at",null),
-   db.from("service_requests").select("id,service,status,created_at").order("created_at",{ascending:false}).limit(6)
+   db.from("service_requests").select("id,service,status,created_at").order("created_at",{ascending:false}).limit(6),
+   count("subscription_test_payments").eq("status","pending")
  ]);
  if(results.some(r=>r.error))return Response.json({error:"Não foi possível consultar as estatísticas."},{status:500});
  const [clients,totalRequests,inProgress,completed,pending,active,trial,visible]=results.map(r=>r.count);
- return Response.json({summary:{clients,totalRequests,inProgress,completed,pending,active,trial,visible},requests:results[8].data});
+ return Response.json({summary:{clients,totalRequests,inProgress,completed,pending:(pending??0)+(results[9].count??0),active,trial,visible},requests:results[8].data});
 }

@@ -16,40 +16,75 @@ async function authFetch(url: string, init: RequestInit = {}) {
 }
 
 function SubscriptionPanel(){
- const [data,setData]=useState<any>(null),[method,setMethod]=useState("mpesa"),[sender,setSender]=useState(""),[reference,setReference]=useState(""),[proof,setProof]=useState<File|null>(null),[busy,setBusy]=useState(false),[message,setMessage]=useState("");
- const load=async()=>{const r=await authFetch("/api/subscriptions/me");const j=await r.json();if(r.ok){setData(j);setMethod(j.payment_settings?.mpesa_number?"mpesa":j.payment_settings?.emola_number?"emola":"nib")}else setMessage(j.error??"Não foi possível carregar a assinatura.");};
- useEffect(()=>{void load().catch(()=>setMessage("Falha de ligação. Recarregue a página."))},[]);
- async function submit(e:FormEvent){e.preventDefault();if(!proof){setMessage("Seleccione o comprovativo do pagamento.");return;}if(data.preview){setMessage("Simulação concluída. Nenhum ficheiro foi enviado e não houve cobrança.");setData({...data,payments:[{id:"preview",status:"pending",amount:price,payment_method:method,submitted_at:new Date().toISOString()}]});return}setBusy(true);setMessage("");try{const fd=new FormData();fd.set("method",method);fd.set("sender_name",sender);fd.set("transaction_reference",reference);fd.set("proof",proof);const r=await authFetch("/api/subscriptions/payments",{method:"POST",body:fd});const j=await r.json();setBusy(false);setMessage(r.ok?"Comprovativo enviado. Aguarde a validação administrativa.":j.error??"Não foi possível enviar.");if(r.ok){setProof(null);setReference("");await load();window.dispatchEvent(new Event("focus"));}}catch{setMessage("Falha de ligação. Consulte o histórico antes de reenviar.");}finally{setBusy(false)}}
- if(!data&&message)return <section className="dj-info">{message}</section>;
- if(!data)return <section id="plan-panel" className="form-card"><p className="eyebrow">ASSINATURA DJOBA MZ</p><h2>A carregar a sua assinatura…</h2>{message&&<p>{message}</p>}</section>;
- const {subscription:sub,price,payment_settings:settings}=data;
- if(!sub||price==null)return <section id="plan-panel" className="dj-info">Plano indisponível. Contacte a administração antes de pagar.</section>;
- const pending=data.payments?.some((p:any)=>p.status==="pending");
- const bank=settings.bank_nib&&settings.bank_nib!=="72848348494949";
- const expiry=sub.current_period_end||sub.trial_ends_at;
- const days=expiry?Math.max(0,Math.ceil((new Date(expiry).getTime()-Date.now())/86400000)):0;
- const money=(n:number)=>Number(n).toLocaleString("pt-MZ",{maximumFractionDigits:2});
- const date=(v:string)=>v?new Date(v).toLocaleString("pt-MZ",{timeZone:"Africa/Maputo",dateStyle:"medium"}):"—";
- return <section id="plan-panel" className="form-card subscription-panel">{data.preview&&<p role="status" style={{color:"#982331",fontWeight:700}}>Simulação · Não transfira dinheiro. A sua assinatura real mantém-se inalterada.</p>}<div className="dj-plan">
- <small>DJOBA MZ  /  {data.category}</small><h2>Mensalidade</h2>
- <strong>{money(price)} MT <small>/ 30 dias</small></strong>
- <p>{days===0&&!sub.admin_suspended?"Mensalidade vencida":sub.status==="trial"?"Primeiro mês grátis":sub.status==="active"?"Plano activo":sub.status==="past_due"?"Em tolerância":"Perfil suspenso"} · {date(expiry)}</p>
- {days>0&&["active","trial"].includes(sub.status)&&<><progress max={30} value={Math.max(0,30-days)}/><b>{days===1?"Falta 1 dia":"Faltam "+days+" dias"} {sub.status==="trial"?"para a primeira mensalidade":"para renovar"}</b></>}
- {sub.status==="past_due"&&<b>Tolerância até {date(sub.grace_ends_at)}</b>}
+ const [data,setData]=useState<any>(null),[method,setMethod]=useState(""),[message,setMessage]=useState(""),[busy,setBusy]=useState(false),[copied,copy]=useState(false)
+ async function load(){
+  const r=await authFetch("/api/subscriptions/me",{cache:"no-store"})
+  const j=await r.json()
+  if(!r.ok){setMessage(j.error);return}
+  setData(j)
+  setMethod(j.payment_settings?.mpesa_number?"mpesa":j.payment_settings?.emola_number?"emola":"nib")
+ }
+ useEffect(()=>{void load().catch(()=>setMessage("Falha de ligação. Recarregue a página."))},[])
+ async function submit(e:FormEvent<HTMLFormElement>){
+  e.preventDefault()
+  if(busy||pending)return
+  const fd=new FormData(e.currentTarget),file=fd.get("proof")
+  if(!(file instanceof File)||!file.size||file.size>4194304){setMessage("Escolha uma imagem ou PDF até 4 MB.");return}
+  fd.set("method",method);fd.set("test",String(!!data.preview))
+  setBusy(true);setMessage("")
+  try{
+   const r=await authFetch("/api/subscriptions/payments",{method:"POST",body:fd})
+   if(!r.ok){setMessage(r.status===413?"Ficheiro demasiado grande. Escolha uma imagem até 4 MB.":(await r.json()).error);return}
+   setMessage(data.preview?"Teste enviado. Consulte Comprovativos na administração.":"Comprovativo enviado para análise.")
+   await load()
+   window.dispatchEvent(new Event("focus"))
+  }catch{setMessage("Verifique a ligação e consulte o histórico antes de reenviar.")}
+  finally{setBusy(false)}
+ }
+ if(!data)return <section className="dj-info">{message||"A carregar a mensalidade…"}</section>
+ const {subscription:sub,price,payment_settings:s,preview,payments}=data
+ if(!sub||price==null)return <section className="dj-info">Mensalidade indisponível. Contacte a administração.</section>
+ const choices=[
+  {id:"mpesa",name:"M-Pesa",number:s.mpesa_number,to:s.mpesa_recipient,image:"/mpesa.jpg"},
+  {id:"emola",name:"e-Mola",number:s.emola_number,to:s.emola_recipient,image:"/emola.png"},
+  {id:"nib",name:s.bank_name||"Banco",number:s.bank_nib,to:s.bank_account_name,image:""}
+ ].filter(m=>m.number)
+ const choice=choices.find(m=>m.id===method)
+ const when=(v:string)=>new Date(v).toLocaleDateString("pt-MZ",{timeZone:"Africa/Maputo",dateStyle:"medium"})
+ const expiry=sub.current_period_end||sub.trial_ends_at
+ const days=Math.max(0,Math.ceil((Date.parse(expiry)-Date.now())/86400000))
+ const trial=Date.parse(sub.trial_ends_at)>Date.now()
+ const complete=preview&&payments[0]?.status==="approved"
+ const pending=payments.some((p:any)=>p.status==="pending")
+ return <section className="bill" id="plan-panel">
+ <div className="dj-plan">
+ <small>{data.category} · {preview?"TESTE":"MENSALIDADE"}</small>
+ <strong>{price} MT <small>/ 30 dias</small></strong>
+ <p>{sub.admin_suspended?"Perfil suspenso":trial?"Primeiro mês grátis":days?"Plano activo":complete?"Teste confirmado":"Mensalidade vencida"} · {when(expiry)}</p>
+ {days>0&&<><progress max={30} value={Math.max(0,30-days)}/><b>{days===1?"Falta 1 dia":"Faltam "+days+" dias"} para {trial?"a primeira mensalidade":"renovar"}</b></>}
+ {!complete&&sub.status==="past_due"&&sub.grace_ends_at&&<b>Tolerância até {when(sub.grace_ends_at)}</b>}
  </div>
+ {complete?<div className="dj-result">Teste confirmado pela administração. A assinatura real não foi alterada.</div>:preview&&<div className="bill-test">Teste · Não transfira dinheiro. O ficheiro será enviado à administração como teste. Use uma imagem sem dados pessoais.</div>}
+ {complete?null:pending?<div className="dj-result">Comprovativo em análise. Aguarde a confirmação antes de voltar a pagar.</div>:sub.admin_suspended?<p>Contacte a administração.</p>:trial?<p>Os 30 dias grátis contam desde o cadastro. A primeira mensalidade vence a {when(sub.trial_ends_at)}.</p>:!choice?<p>Aguarde os dados oficiais de pagamento.</p>:<>
+ <h3>Como quer pagar?</h3>
+ <div className="bill-methods">{choices.map(m=><button type="button" key={m.id} aria-pressed={m.id===method} onClick={()=>{setMethod(m.id);copy(false)}}>{m.image&&<img width="42" height="42" src={m.image} alt=""/>}{m.name}</button>)}</div>
+ <div className="bill-target"><div><strong>{choice.number}</strong><span>{choice.to}</span></div>
+ <button type="button" onClick={async()=>{try{await navigator.clipboard.writeText(choice.number);copy(true)}catch{setMessage("Seleccione o número para o copiar.")}}}>{copied?"Copiado ✓":"Copiar"}</button></div>
+ {!preview&&<p>Transfira {price} MT e envie o comprovativo abaixo. {s.payment_instructions}</p>}
+ <form onSubmit={submit}>
+ <label>ID da transacção ou mensagem<textarea required name="transaction_reference" minLength={3} maxLength={1000} rows={3} placeholder="Cole aqui o ID ou a mensagem de confirmação"/></label>
+ <small>Não inclua PINs, códigos de acesso ou o seu saldo.</small>
+ <label>Comprovativo · imagem ou PDF até 4 MB<input type="file" required accept="image/jpeg,image/png,image/webp,application/pdf" name="proof"/></label>
+ <button className="bill-send" disabled={busy}>{busy?"A enviar…":preview?"Enviar teste à administração":"Enviar comprovativo"}</button>
+ </form></>}
+ {message&&<p className="dj-result" role="status">{message}</p>}
+ {preview&&<a href="/admin/assinaturas">Ver comprovativos na administração →</a>}
+ <details open={pending}><summary>Histórico de pagamentos ({payments.length})</summary>
+ {payments.map((p:any)=><div key={p.id} className="bill-history"><span>{when(p.submitted_at)} · {choices.find(m=>m.id===p.payment_method)?.name||p.payment_method}</span><b>{p.amount} MT · {p.status==="approved"?"Confirmado":p.status==="rejected"?"Rejeitado":"Pendente"}</b>{p.rejection_reason&&<p>{p.rejection_reason}</p>}</div>)}
+ {!payments.length&&<p>Sem pagamentos registados.</p>}</details>
  <div className="dj-views">Visitas ao perfil este mês <b>{data.monthlyViews??"—"}</b></div>
- {pending?<div className="dj-info">Comprovativo em análise. Aguarde a confirmação antes de voltar a pagar.</div>:sub.admin_suspended?<p>Contacte a administração.</p>:Date.parse(sub.trial_ends_at)>Date.now()?<p>Os 30 dias grátis contam desde o cadastro. A primeira mensalidade vence a {date(sub.trial_ends_at)}.</p>:!settings.mpesa_number&&!settings.emola_number&&!bank?<p>Pagamentos indisponíveis. Aguarde os dados oficiais da administração.</p>:<>
- <h3>Escolha como pagar</h3><p className="dj-hint">{data.preview?"Escolha um método e teste com dados fictícios. O ficheiro fica no seu dispositivo.":<>Transfira {money(price)} MT para uma das contas abaixo. Depois, envie o comprovativo para confirmação manual.</>}</p><div className="subscription-methods">
- {settings.mpesa_number&&<article><b>M-Pesa</b><strong>{settings.mpesa_number}</strong><small>{settings.mpesa_recipient}</small></article>}
- {settings.emola_number&&<article><b>e-Mola</b><strong>{settings.emola_number}</strong><small>{settings.emola_recipient}</small></article>}
- {bank?<article><b>Transferência bancária</b><strong>NIB: {settings.bank_nib}</strong><small>{settings.bank_name} · {settings.bank_account_name}</small></article>:null}
- </div>{settings.payment_instructions&&<p className="privacy-note">{settings.payment_instructions}</p>}
- <form onSubmit={submit} className="subscription-proof-form"><h3>Enviar comprovativo</h3><label>Método de pagamento<select value={method} onChange={e=>setMethod(e.target.value)}>{settings.mpesa_number&&<option value="mpesa">M-Pesa</option>}{settings.emola_number&&<option value="emola">e-Mola</option>}{bank&&<option value="nib">Transferência por NIB</option>}</select></label><label>Nome do remetente<input required minLength={2} maxLength={120} value={sender} onChange={e=>setSender(e.target.value)} placeholder="Nome que aparece na transacção"/></label><label>Referência da transacção<input required minLength={3} maxLength={120} value={reference} onChange={e=>setReference(e.target.value)} placeholder="ID ou referência do pagamento"/></label><label className="upload">Comprovativo (imagem ou PDF, até 8 MB)<input required type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={e=>setProof(e.target.files?.[0]??null)}/>{proof&&<small>{proof.name}</small>}</label><button className="primary" disabled={busy}>{busy?"A enviar…":data.preview?"Simular envio":"Enviar comprovativo"}</button></form></>}
- {message&&<p className="account-message" role="status">{message}</p>}
- <h3>Histórico de pagamentos</h3>{data.payments?.length?data.payments.map((p:any)=><article className="subscription-history" key={p.id}><span>{date(p.submitted_at)} · {p.payment_method.toUpperCase()}</span><b>{money(p.amount)} MT</b><strong>{p.status==="approved"?"Aprovado":p.status==="rejected"?"Rejeitado":"Pendente"}</strong>{p.rejection_reason&&<small>Motivo: {p.rejection_reason}</small>}</article>):<p className="privacy-note">Ainda não existem pagamentos submetidos.</p>}
- </section>;
+ </section>
 }
-
 export default function AccountPage() {
   const [tab,setTab]=useState("perfil")
   useEffect(()=>{

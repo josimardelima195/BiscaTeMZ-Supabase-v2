@@ -50,7 +50,7 @@ export default function Renewal(){
  {note&&<p role="alert">{note}</p>}<button className="primary" disabled={saving}>Guardar palavra-passe</button>
  <button type="button" onClick={()=>setReset(false)}>Cancelar</button></form></div>;
  const sub=plan?.subscription;
- if(plan?.preview&&now>=Date.parse(sub?.grace_ends_at))return null;
+ if(plan?.preview&&(plan.testDone||now>=Date.parse(sub?.grace_ends_at)))return null;
  if(!sub||sub.admin_suspended||path.startsWith("/admin"))return null;
  const expiry=sub.current_period_end||sub.trial_ends_at;
  const days=Math.ceil((Date.parse(expiry)-now)/86400000);
@@ -69,6 +69,6 @@ export default function Renewal(){
  <button aria-label="Fechar aviso" onClick={()=>setHidden(key)}>×</button>
  {plan.preview&&<small>SIMULAÇÃO · SEM COBRANÇA</small>}<b style={{display:"block"}}>{pending?"Comprovativo em análise":due?"Mensalidade vencida":(trial?"Primeira mensalidade":"Renovação")+" em "+remaining}</b>
  <p>{pending?"A administração ainda não confirmou o pagamento. Não pague novamente.":plan.preview?"Tem 3 dias após o vencimento para pagar. Sem confirmação, o perfil ficará suspenso e deixará de receber pedidos.":due?"A mensalidade venceu a "+date+". Consulte os dados de pagamento e envie o comprovativo.":trial?"Os 30 dias grátis terminam a "+date+". Só precisa de pagar a partir dessa data.":"Renove até "+date+" para continuar a receber pedidos."}</p>
- <a href={link} onClick={()=>setHidden(key)}>{plan.preview?"Simular pagamento":"Ver mensalidade"} →</a></aside>;
+ <a href={link} onClick={()=>setHidden(key)}>{plan.preview?pending?"Ver teste":"Testar pagamento":"Ver mensalidade"} →</a></aside>;
  return account?null:<a className={"dj-float"+(due?" payment-due":"")} href={link}>{pending?"Ver comprovativo":due?"Mensalidade vencida":trial?"Grátis · "+remaining+(days===1?" restante":" restantes"):"Mensalidade"} ↗</a>
 }

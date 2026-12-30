@@ -1,24 +1,93 @@
-"use client";
-import {useEffect,useMemo,useState} from "react";
-import {browserSupabase} from "@/lib/supabase";
-const supabase=browserSupabase();
-async function api(init:RequestInit={}){const token=(await supabase.auth.getSession()).data.session?.access_token??"";return fetch("/api/admin/subscriptions",{...init,headers:{Authorization:`Bearer ${token}`,...init.headers}})}
-export default function AdminSubscriptions(){
- const [data,setData]=useState<any>(null),[message,setMessage]=useState(""),[busy,setBusy]=useState(""),[filter,setFilter]=useState("pending"),[search,setSearch]=useState("");
- const load=async()=>{const r=await api();const j=await r.json();if(r.ok)setData(j);else setMessage(j.error??"Acesso recusado.");};
- useEffect(()=>{void load()},[]);
- async function action(payload:any){setBusy(payload.id??payload.category??payload.action);const r=await api({method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});const j=await r.json();setBusy("");setMessage(r.ok?"Alteração guardada com sucesso.":j.error??"Não foi possível concluir.");if(r.ok)await load();}
- const visible=useMemo(()=>{const rows=data?.payments??[];return rows.filter((p:any)=>(filter==="all"||p.status===filter)&&((p.profile?.full_name??"").toLowerCase().includes(search.toLowerCase())||(p.transaction_reference??"").toLowerCase().includes(search.toLowerCase())))},[data,filter,search]);
- if(!data)return <main className="admin"><section><h1>Assinaturas</h1><p>{message||"A carregar…"}</p></section></main>;
- const c=data.counts,money=(n:number)=>Number(n??0).toLocaleString("pt-MZ",{maximumFractionDigits:2}),date=(v:string)=>v?new Date(v).toLocaleString("pt-MZ",{timeZone:"Africa/Maputo",dateStyle:"medium",timeStyle:"short"}):"—";
- return <main className="admin subscription-admin"><header><a className="brand" href="/admin"><b>J</b>Djoba MZ</a><a href="/admin">Voltar ao painel</a></header><section><p>ADMINISTRAÇÃO · GESTÃO COMERCIAL</p><h1>Assinaturas de prestadores</h1><p>Clientes continuam gratuitos. A assinatura aplica-se apenas aos profissionais.</p>
- <div className="subscription-kpis">{[["Prestadores",c.providers],["Períodos gratuitos",c.trial],["Activas",c.active],["Pendentes",c.pending],["Aprovadas",c.approved],["Rejeitadas",c.rejected],["Em tolerância",c.past_due],["Suspensas",c.suspended],["Receita confirmada",money(c.revenue)+" MT"]].map(([label,value])=><article key={String(label)}><small>{label}</small><strong>{value}</strong></article>)}</div>
- {message&&<p className="account-message">{message}</p>}
- <div className="admin-card"><h2>Comprovativos recebidos</h2><div className="admin-toolbar"><input placeholder="Pesquisar prestador ou referência" value={search} onChange={e=>setSearch(e.target.value)}/>{["pending","approved","rejected","all"].map(x=><button className={filter===x?"primary":""} key={x} onClick={()=>setFilter(x)}>{x==="all"?"Todos":x==="pending"?"Pendentes":x==="approved"?"Aprovados":"Rejeitados"}</button>)}</div>
- {visible.map((p:any)=><article className="subscription-payment-card" key={p.id}><div><b>{p.profile?.full_name??"Prestador"}</b><small>{p.payment_method.toUpperCase()} · {p.transaction_reference}</small><small>Remetente: {p.sender_name} · {date(p.submitted_at)}</small><strong>{money(p.amount)} MT · {p.status}</strong></div>{p.proof_url&&<a href={p.proof_url} target="_blank" rel="noreferrer">Ver comprovativo ↗</a>}{p.status==="pending"&&<div className="subscription-admin-actions"><button disabled={busy===p.id} className="primary" onClick={()=>void action({action:"approve",id:p.id})}>Aprovar +30 dias</button><button disabled={busy===p.id} onClick={()=>{const reason=window.prompt("Motivo da rejeição:");if(reason)void action({action:"reject",id:p.id,reason})}}>Rejeitar</button></div>}{p.rejection_reason&&<small>Motivo: {p.rejection_reason}</small>}</article>)}
- {!visible.length&&<p className="empty">Nenhum comprovativo nesta pesquisa.</p>}</div>
- <div className="admin-card"><h2>Planos e preços por categoria</h2><p>Empresas pagam pelo menos 249 MT por 30 dias. Primeiro mês gratuito.</p>{(data.prices??[]).map((p:any)=><div className="subscription-price-row" key={p.category}><label>{p.category}<input type="number" min="1" value={p.monthly_price} onChange={e=>setData((d:any)=>({...d,prices:d.prices.map((x:any)=>x.category===p.category?{...x,monthly_price:Number(e.target.value)}:x)}))}/></label><button onClick={()=>void action({action:"price",category:p.category,monthly_price:p.monthly_price})}>Guardar</button></div>)}</div>
- <div className="admin-card"><h2>Dados oficiais de pagamento</h2><p>Preencha apenas os números e dados que pertencem à operação do Djoba MZ.</p><div className="subscription-settings-grid">{[["mpesa_number","Número M-Pesa"],["mpesa_recipient","Titular M-Pesa"],["emola_number","Número e-Mola"],["emola_recipient","Titular e-Mola"],["bank_name","Banco"],["bank_account_name","Titular da conta"],["bank_nib","NIB"],["payment_instructions","Instruções adicionais"]].map(([key,label])=><label key={key}>{label}<input value={data.settings?.[key]??""} onChange={e=>setData((d:any)=>({...d,settings:{...d.settings,[key]:e.target.value}}))}/></label>)}</div><button className="primary" onClick={()=>void action({action:"settings",...data.settings})}>Guardar dados de pagamento</button></div>
- <div className="admin-card"><h2>Contas profissionais</h2>{(data.subscriptions??[]).filter((s:any)=>(s.profile?.full_name??"").toLowerCase().includes(search.toLowerCase())).map((s:any)=><article className="subscription-payment-card" key={s.id}><div><b>{s.profile?.full_name}</b><small>{s.provider?.is_company?"Empresa":"Prestador"} · {s.amount?money(s.amount)+" MT":"Sem preço"}</small><small>{s.provider?.category} · {s.provider?.district}, {s.provider?.province}</small><small>Estado: {s.status} · vence: {date(s.current_period_end??s.trial_ends_at)}</small></div><button onClick={()=>void action({action:s.admin_suspended?"reactivate":"suspend",provider_id:s.provider_id,reason:"Suspensão administrativa"})}>{s.admin_suspended?"Reactivar":"Suspender"}</button></article>)}</div>
- </section></main>;
+"use client"
+import {useState,useEffect,useRef} from "react"
+import {browserSupabase} from "@/lib/supabase"
+const db=browserSupabase()
+const money=(v:number)=>Number(v).toLocaleString("pt-MZ")+" MT"
+const date=(v:string)=>v?new Date(v).toLocaleDateString("pt-MZ",{timeZone:"Africa/Maputo",dateStyle:"medium"}):"—"
+const labels:Record<string,string>={pending:"Em análise",approved:"Confirmado",rejected:"Rejeitado",trial:"Grátis",active:"Activa",past_due:"Em tolerância",suspended:"Suspensa",mpesa:"M-Pesa",emola:"e-Mola",nib:"Banco"}
+async function api(payload?:any,query=""){
+ const token=(await db.auth.getSession()).data.session?.access_token
+ const r=await fetch("/api/admin/subscriptions"+query,{headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},method:payload?"PATCH":"GET",body:payload?JSON.stringify(payload):undefined,cache:"no-store"})
+ const j=await r.json()
+ if(!r.ok)throw Error(j.error||"Não foi possível concluir.")
+ return j
+}
+function Revenue({months,total}:{months:any[],total:number}){
+ const [chart,toggle]=useState(false)
+ const now=new Date(Date.now()+7200000)
+ const rows=Array.from({length:6},(_,i)=>{
+  const d=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()-5+i,1))
+  const key=d.toISOString().slice(0,7),match=months.find(m=>m.month_key===key)
+  return {key,title:d.toLocaleDateString("pt-MZ",{month:"short",year:"2-digit",timeZone:"UTC"}),value:Number(match?.total||0),count:Number(match?.payments||0)}
+ })
+ const max=Math.max(1,...rows.map(m=>m.value))
+ return <section className="dj-income">
+ <div className="dj-income-top"><div><small>Receita de mensalidades</small><strong>{money(total)}</strong></div>
+ <button aria-expanded={chart} onClick={()=>toggle(!chart)}>{chart?"Ocultar gráfico":"Ver gráfico"}</button></div>
+ <p>{money(rows[5].value)} este mês · {rows[5].count} pagamentos confirmados</p>
+ {chart&&<div className="dj-chart"><b>Últimos 6 meses</b>{rows.map(m=><div key={m.key}><span>{m.title}</span><div><i style={{width:100*m.value/max+"%"}}/></div><b>{money(m.value)}</b></div>)}<small>Receita bruta em MT. Exclui testes, rejeições e pagamentos pendentes.</small></div>}
+ </section>
+}
+const fields=[["mpesa_number","Número M-Pesa"],["mpesa_recipient","Destinatário M-Pesa"],["emola_number","Número e-Mola"],["emola_recipient","Destinatário e-Mola"],["bank_name","Banco"],["bank_account_name","Titular da conta bancária"],["bank_nib","NIB"],["payment_instructions","Instruções adicionais"]]
+export default function Subscriptions(){
+ const [data,set]=useState<any>(),[section,tab]=useState("Comprovativos"),[filter,choose]=useState("pending"),[search,find]=useState(""),[note,say]=useState(""),[busy,wait]=useState(false)
+ const version=useRef(0)
+ async function load(){
+  const v=++version.current
+  try{const next=await api();if(v===version.current)set(next)}catch(e:any){if(v===version.current)say(e.message)}
+ }
+ useEffect(()=>{
+  void load()
+  function refresh(){if(!document.hidden)void load()}
+  window.addEventListener("focus",refresh)
+  const interval=setInterval(refresh,45000)
+  return ()=>{version.current++;clearInterval(interval);window.removeEventListener("focus",refresh)}
+ },[])
+ async function act(payload:any){
+  if(busy)return
+  wait(true);say("")
+  try{const result=await api(payload);say(result.test?"Teste analisado. A receita e a assinatura não mudaram.":"Alteração guardada.");await load()}
+  catch(e:any){say(e.message)}finally{wait(false)}
+ }
+ async function openProof(p:any){
+  const win=window.open("about:blank","_blank")
+  if(win)win.opener=null
+  try{const j=await api(undefined,"?proof="+encodeURIComponent(p.id)+(p.test?"&test=1":""));if(win)win.location.replace(j.url);else location.assign(j.url)}
+  catch(e:any){win?.close();say(e.message)}
+ }
+ if(!data)return <main className="dj-ledger"><p>{note||"A carregar mensalidades…"}</p><a href="/admin">Voltar ao painel</a></main>
+ const c=data.counts
+ const matches=(...parts:string[])=>parts.join(" ").toLowerCase().includes(search.trim().toLowerCase())
+ const pay=data.payments.filter((p:any)=>(filter==="all"||filter===p.status||filter==="test"&&p.test)&&matches(p.profile?.full_name,p.profile?.phone,p.transaction_reference))
+ const accounts=data.subscriptions.filter((s:any)=>matches(s.profile?.full_name,s.provider.category,s.profile?.phone))
+ return <main className="dj-ledger">
+ <a href="/admin">← Administração</a>
+ <div className="dj-row"><h1>Mensalidades</h1><button onClick={()=>{say("");void load()}}>Actualizar</button></div>
+ <Revenue months={data.months} total={c.revenue}/>
+ <div className="dj-kpis">{[["Em análise",c.pending],["Grátis",c.trial],["Activas",c.active],["Em tolerância",c.past_due],["Suspensas",c.suspended]].map(([label,n])=><div key={label}><span>{label}</span><b>{n}</b></div>)}</div>
+ <div className="dj-ledger-nav">{["Comprovativos","Contas","Recebimento"].map(t=><button key={t} aria-pressed={section===t} onClick={()=>{tab(t);find("");say("")}}>{t}</button>)}</div>
+ {note&&<p role="status" className="dj-result">{note}</p>}
+ {section!=="Recebimento"&&<div className="dj-tools">
+ <input type="search" aria-label="Pesquisar" placeholder={section==="Contas"?"Nome, telefone ou categoria":"Nome, telefone ou referência"} value={search} onChange={e=>find(e.target.value)}/>
+ {section==="Comprovativos"&&<select aria-label="Estado do comprovativo" value={filter} onChange={e=>choose(e.target.value)}>
+ <option value="pending">Em análise ({c.pending})</option><option value="approved">Confirmados</option><option value="rejected">Rejeitados</option><option value="test">Testes</option><option value="all">Todos</option></select>}</div>}
+ {section==="Comprovativos"&&<>
+ <h2>Comprovativos recebidos · {pay.length}</h2>
+ {!pay.length&&<div className="dj-blank">Nenhum comprovativo nesta selecção.</div>}
+ {pay.map((p:any)=><article key={p.id}>
+ <div className="dj-row"><div><b>{p.profile?.full_name||"Prestador"}</b> {p.test&&<mark>Teste · sem receita</mark>}<p>{p.profile?.phone} · {date(p.submitted_at)}</p></div>
+ <div><b>{money(p.amount)}</b><p>{labels[p.payment_method]} · {labels[p.status]}</p></div></div>
+ <div className="dj-ref">{p.transaction_reference}</div>
+ {p.rejection_reason&&<p>{p.rejection_reason}</p>}
+ <div className="dj-controls"><button onClick={()=>void openProof(p)}>Ver comprovativo ↗</button>
+ {p.status==="pending"&&<>
+ <button className="negative" disabled={busy} onClick={()=>{const reason=prompt("Motivo da rejeição");if(reason)void act({action:"reject",id:p.id,test:p.test,reason})}}>Rejeitar</button>
+ <button className="positive" disabled={busy} onClick={()=>{if(confirm(p.test?"Confirmar o teste sem alterar a receita?":"Confirmou a entrada de "+money(p.amount)+" na conta do Djoba MZ?"))void act({action:"approve",id:p.id,test:p.test})}}>{p.test?"Confirmar teste":"Confirmar pagamento"}</button></>}</div></article>)}
+ </>}
+ {section==="Contas"&&<><h2>Contas profissionais · {accounts.length}</h2>{accounts.map((s:any)=><article key={s.id} className="dj-row"><div><b>{s.profile?.full_name}</b><p>{s.provider.is_company?"Empresa":"Prestador"} · {s.provider.category} · {s.amount?money(s.amount):"Sem preço"}</p><p>{labels[s.status]} · Vencimento em {date(s.current_period_end||s.trial_ends_at)}</p></div>
+ <button disabled={busy} onClick={()=>{if(confirm((s.admin_suspended?"Reactivar ":"Suspender ")+s.profile?.full_name+"?"))void act({action:s.admin_suspended?"reactivate":"suspend",provider_id:s.provider_id,reason:"Suspensão administrativa"})}}>{s.admin_suspended?"Reactivar":"Suspender"}</button></article>)}</>}
+ {section==="Recebimento"&&<form className="dj-settings" onSubmit={e=>{e.preventDefault();void act({action:"settings",...Object.fromEntries(new FormData(e.currentTarget))})}}>
+ <h2>Contas do Djoba MZ</h2>{fields.map(([key,label])=><label key={key}>{label}<input name={key} defaultValue={data.settings?.[key]||""}/></label>)}
+ <button className="positive" disabled={busy}>Guardar alterações</button></form>}
+ </main>
 }

@@ -47,7 +47,7 @@ async function submit(){if(!check())return;if(!photo||!docs.bi_front||!docs.bi_b
  {!done&&<div className="mz-track">{["Dados","Serviços","Documentos"].map((v,i)=><span key={v} className={step>i?"reached":""} aria-current={step===i+1?"step":undefined}>{v}</span>)}</div>}</div>
  <div className="mz-fields" key={step+String(done)}>
  {done?<p>{msg}</p>:step===1?<>
- <div className="mz-switch">{["person","company"].map((kind,i)=><button type="button" key={kind} aria-pressed={kind===data.kind} onClick={()=>{if(kind!==data.kind){setData(prev=>({...prev,kind,category:"",name:""}));setDocs({});setPhoto(null);setAttempted(false)}}}>{i?"Empresa":"Prestador"}</button>)}</div>
+ <div className="mz-switch">{["person","company"].map((kind,i)=><button type="button" key={kind} aria-pressed={kind===data.kind} onClick={()=>{if(kind!==data.kind){setData(prev=>({...prev,kind,category:"",name:""}));setDocs({});setPhoto(null);setAttempted(false)}}}>{i?"Empresa":"Prestador (Singular)"}</button>)}</div>
  <button type="button" style={{background:"none",border:0,color:"#076b50",fontWeight:700,minHeight:40}} onClick={client}>Quero cadastrar-me como cliente</button>
  {input("name",company?"Nome da empresa":"Nome completo",company?"Ex. Horizonte Eventos, Lda":"Nome e apelido")}
  {input("phone","Contacto público","9 dígitos, sem +258","tel")}
